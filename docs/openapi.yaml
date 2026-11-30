@@ -242,3 +242,151 @@ paths:
       responses:
         '201': { description: Créée }
         '403': { description: Intervenant non validé }
+
+        
+  # ---------------------------------------------------------
+  # ROUTES : CHAT (F9) et APPELS (F11)
+  # ---------------------------------------------------------
+  /missions/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Messages]
+      security: [{ bearerAuth: [] }]
+      summary: Historique des messages filtrés
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    contenu_filtre: { type: string }
+                    flagged: { type: boolean }
+                    created_at: { type: string, format: date-time }
+    post:
+      tags: [Messages]
+      security: [{ bearerAuth: [] }]
+      summary: Envoyer un message (détection coordonnées)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contenu]
+              properties:
+                contenu: { type: string }
+      responses:
+        '201':
+          description: Message créé (flagged=true si coordonnées détectées)
+
+  /missions/{id}/call-token:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Calls]
+      security: [{ bearerAuth: [] }]
+      summary: Obtenir un jeton LiveKit courte durée
+      responses:
+        '200':
+          description: Jeton généré
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  room: { type: string }
+                  expires_at: { type: string, format: date-time }
+
+  # ---------------------------------------------------------
+  # ROUTES : PAIEMENT (F12) - Règle B stricte
+  # ---------------------------------------------------------
+  /payments:
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Initier un paiement (état initie)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+          description: Obligatoire pour éviter le double clic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mission_id, montant]
+              properties:
+                mission_id: { type: integer }
+                montant: { type: integer, description: "FCFA (XOF)" }
+      responses:
+        '201':
+          description: Paiement initié
+        '409':
+          description: Conflit (rejeu idempotence)
+
+  /payments/{id}/confirm:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Confirmation client (versement envoyé)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: OK }
+        '409': { description: Transition invalide }
+
+  /payments/{id}/receipt:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Confirmation intervenant (réception reçue, clôture)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Clôturé, reçu généré }
+        '409': { description: Transition invalide }
+
+  # ---------------------------------------------------------
+  # ROUTES : WEBHOOKS (Simulateur PSP)
+  # ---------------------------------------------------------
+  /webhooks/psp:
+    post:
+      tags: [Webhooks]
+      summary: Notification du PSP (Signature HMAC obligatoire)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event, payment_id, psp_ref, timestamp, signature]
+              properties:
+                event: { type: string, enum: [fond_recu, echec, retard] }
+                payment_id: { type: integer }
+                psp_ref: { type: string }
+                timestamp: { type: integer }
+                signature: { type: string, description: "HMAC-SHA256" }
+      responses:
+        '200': { description: Traité (idempotent) }
+        '401': { description: Signature invalide }
+        '409': { description: Rejeu - aucun effet }
