@@ -1,0 +1,244 @@
+openapi: 3.0.3
+# =====================================================================
+# CONTRAT D'API - RELAIS DIASPORA
+# Ce document est la source de vérité pour le front-end et le back-end.
+# Il définit les routes, les formats de données et les codes d'erreur.
+# =====================================================================
+info:
+  title: Relais Diaspora API
+  version: 1.0.0
+  description: |
+    API /api/v1 de la PWA Relais Diaspora.
+    Règles transverses :
+    - Aucun contact exposé (utiliser les champs *_masked).
+    - Détection des coordonnées côté serveur avant diffusion.
+    - Paiement avec idempotence et webhooks signés.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Environnement de développement Docker
+
+tags:
+  - name: Auth
+    description: Inscription et connexion
+  - name: Requests
+    description: Gestion des demandes (4 types)
+  - name: Offers
+    description: Propositions des intervenants
+
+components:
+  securitySchemes:
+    # Le front doit envoyer le token JWT dans le header Authorization
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ---------------------------------------------------------
+    # SCHÉMAS D'AUTHENTIFICATION ET UTILISATEUR
+    # ---------------------------------------------------------
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        role:
+          type: string
+          enum: [client, intervenant, responsable, administrateur]
+        display_name:
+          type: string
+          example: "Akouvi"
+        email_masked:
+          type: string
+          example: "a•••@mail.com"
+        phone_masked:
+          type: string
+          example: "+228••••••12"
+
+    # ---------------------------------------------------------
+    # SCHÉMAS DES DEMANDES (Payload discriminé)
+    # ---------------------------------------------------------
+    RequestType:
+      type: string
+      enum: [course, service, maison, construction]
+
+    CoursePayload:
+      type: object
+      required: [articles, budget_plafond, lieu_livraison, delai]
+      properties:
+        articles:
+          type: array
+          items: { type: string }
+        budget_plafond:
+          type: integer
+          description: "FCFA (XOF), entier"
+        lieu_livraison:
+          type: string
+        delai:
+          type: string
+          format: date-time
+
+    ServicePayload:
+      type: object
+      required: [categorie, description, rendez_vous]
+      properties:
+        categorie: { type: string }
+        description: { type: string }
+        rendez_vous: { type: string, format: date-time }
+
+    MaisonPayload:
+      type: object
+      required: [annonce, periode_debut, periode_fin]
+      properties:
+        annonce: { type: string }
+        periode_debut: { type: string, format: date }
+        periode_fin: { type: string, format: date }
+
+    ConstructionPayload:
+      type: object
+      required: [description, devis_attendu]
+      properties:
+        description: { type: string }
+        devis_attendu: { type: integer }
+
+    RequestCreate:
+      type: object
+      required: [type, payload]
+      properties:
+        type:
+          $ref: '#/components/schemas/RequestType'
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/CoursePayload'
+            - $ref: '#/components/schemas/ServicePayload'
+            - $ref: '#/components/schemas/MaisonPayload'
+            - $ref: '#/components/schemas/ConstructionPayload'
+
+    Request:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { $ref: '#/components/schemas/RequestType' }
+        statut:
+          type: string
+          enum: [publiee, attribuee, en_cours, preuve_deposee, en_route, livree, confirmee, annulee]
+        client: { $ref: '#/components/schemas/User' }
+        payload: { type: object }
+        created_at: { type: string, format: date-time }
+
+paths:
+  # ---------------------------------------------------------
+  # ROUTES : AUTHENTIFICATION
+  # ---------------------------------------------------------
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Inscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [display_name, email, phone, password, role]
+              properties:
+                display_name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                password: { type: string, minLength: 8 }
+                role: { type: string, enum: [client, intervenant] }
+      responses:
+        '201': { description: Créé }
+        '422': { description: Données invalides }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Jeton émis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+
+  /me:
+    get:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Profil courant
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+
+  # ---------------------------------------------------------
+  # ROUTES : DEMANDES ET OFFRES
+  # ---------------------------------------------------------
+  /requests:
+    get:
+      tags: [Requests]
+      security: [{ bearerAuth: [] }]
+      summary: Lister les demandes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Request' }
+    post:
+      tags: [Requests]
+      security: [{ bearerAuth: [] }]
+      summary: Publier une demande
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestCreate' }
+      responses:
+        '201':
+          description: Créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Request' }
+        '422': { description: Incohérence type/payload }
+
+  /requests/{id}/offers:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Offers]
+      security: [{ bearerAuth: [] }]
+      summary: Proposer une offre (intervenant)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prix, delai]
+              properties:
+                prix: { type: integer }
+                delai: { type: string, format: date-time }
+      responses:
+        '201': { description: Créée }
+        '403': { description: Intervenant non validé }
