@@ -390,3 +390,87 @@ paths:
         '200': { description: Traité (idempotent) }
         '401': { description: Signature invalide }
         '409': { description: Rejeu - aucun effet }
+
+        
+  # ---------------------------------------------------------
+  # ROUTES : MISSIONS ET PREUVES (F7, F8) - Pour le binôme
+  # ---------------------------------------------------------
+  /missions/{id}/steps:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Missions]
+      security: [{ bearerAuth: [] }]
+      summary: Voir la frise chronologique des étapes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    libelle: { type: string }
+                    preuve_url: { type: string }
+                    created_at: { type: string, format: date-time }
+    post:
+      tags: [Missions]
+      security: [{ bearerAuth: [] }]
+      summary: Déclarer une étape avec preuve (photo)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [libelle]
+              properties:
+                libelle: { type: string }
+                preuve: { type: string, format: binary }
+      responses:
+        '201': { description: Étape créée }
+
+  /missions/{id}/delivery-code:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Missions]
+      security: [{ bearerAuth: [] }]
+      summary: Valider le code de remise (usage unique)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        '200': { description: Code validé }
+        '409': { description: Code invalide ou déjà utilisé }
+
+  # ---------------------------------------------------------
+  # ROUTES : BACK-OFFICE (F13) - Pour les responsables
+  # ---------------------------------------------------------
+  /backoffice/intervenants/{id}/validate:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [BackOffice]
+      security: [{ bearerAuth: [] }]
+      summary: Valider un intervenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [valide, refuse] }
+      responses:
+        '200': { description: Décision enregistrée }

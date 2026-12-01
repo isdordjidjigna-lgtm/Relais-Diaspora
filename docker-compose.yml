@@ -1,0 +1,19 @@
+# =====================================================================
+# FICHIER DOCKER COMPOSE - RELAIS DIASPORA (Phase 1 : Init Laravel)
+# Ce fichier sera enrichi plus tard avec les réseaux cloisonnés (edge, app, data)
+# =====================================================================
+
+services:
+  # Service temporaire pour exécuter Composer et installer Laravel
+  api-setup:
+    # Utilise l'image officielle Composer (qui contient déjà PHP 8.4)
+    image: composer:latest
+    # On monte le dossier local dans le conteneur
+    volumes:
+      - ./:/app
+    # On se place dans le dossier /app
+    working_dir: /app
+    # On exécute la création du projet Laravel dans un sous-dossier "api"
+    # --prefer-dist : télécharge l'archive plutôt que le dépôt git (plus rapide)
+    # --ignore-platform-reqs : évite les erreurs si des extensions manquent
+    command: create-project laravel/laravel:^13.0 api --prefer-dist --no-interaction --ignore-platform-reqs
