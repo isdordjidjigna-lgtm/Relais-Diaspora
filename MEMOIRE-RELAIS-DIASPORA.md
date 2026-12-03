@@ -3,32 +3,40 @@
 ### Fait
 - **Analyse CDC complète**.
 - **Plan de travail 8 jours** + répartition binôme.
-- **Environnement prêt** : PHP 8.4 (via Docker), Node 24 LTS, Docker 29.9.3, Composer 2.10.
 - **Git initialisé** : dépôt distant `https://github.com/isdordjidjigna-lgtm/Relais-Diaspora.git`.
 - **Branches** : `main` (protégée) et `feature/backend-api` (travail en cours).
 - **Trello / Backlog** : tableau créé.
-- **Conception (Livrable L2)** :
-  - Dictionnaire de données (12 tables) créé et versionné.
-  - Diagrammes MCD et MLD (Mermaid) créés et versionnés.
-  - Diagrammes d'états (Paiement et Mission) créés et versionnés.
-- **Contrat OpenAPI (Livrable L3)** : fichier `docs/openapi.yaml` complet et pushé.
+- **Conception (Livrable L2)** : Dictionnaire de données, MCD, MLD, diagrammes d'états, OpenAPI.
 - **Infrastructure Docker** :
   - `docker-compose.yml` fonctionnel avec 3 réseaux cloisonnés (edge, app, data).
   - PostgreSQL 18, Redis et PHP 8.4 (Laravel 13) opérationnels.
-  - Image Laravel construite avec succès.
-- **Base de données** :
-  - Laravel configuré sur PostgreSQL (`.env` corrigé).
-  - **12 tables créées** via migrations : `users`, `intervenants`, `requests`, `offers`, `missions`, `mission_steps`, `messages`, `detection_alerts`, `payments`, `payment_ledger`, `disputes`, `reviews`.
+- **Base de données** : **12 tables** créées via migrations (users, intervenants, requests, offers, missions, mission_steps, messages, detection_alerts, payments, payment_ledger, disputes, reviews).
+- **Authentification** : Laravel Sanctum installé et configuré. `AuthController` créé avec les routes `POST /api/register`, `POST /api/login`, `GET /api/me` et `POST /api/logout`. Testé avec succès via `curl` (inscription, token généré, email/téléphone masqués dans la réponse).
 - **Binôme** : a reçu les instructions pour coder les pages React (mocks en attendant l'API).
 
-### En cours
-- **J2 (Socle)** : configuration de l'authentification avec Laravel Sanctum.
-- Création des modèles Eloquent et des contrôleurs d'authentification.
+### Problèmes rencontrés et solutions (J1-J2)
+1. **Docker impossible de télécharger les images (Erreur DNS `no such host`)** : 
+   - *Solution* : Configuration de miroirs dans Docker Desktop (`docker.m.daocloud.io`, `dockerhub.icu`) et ajout de DNS publics (`8.8.8.8`).
+2. **Erreur `429 Too Many Requests` lors du téléchargement de Laravel via Composer** :
+   - *Solution* : Téléchargement du code source via `git clone` au lieu de `composer create-project`, puis installation des dépendances avec `composer install`.
+3. **Erreur `401 Unauthorized` sur le miroir PHP** :
+   - *Solution* : Utilisation d'un tag de version précis (`php:8.4.13-fpm-alpine`) au lieu du tag générique (`php:8.4-fpm-alpine`).
+4. **Fichier YAML de Docker Compose invalide (erreur d'indentation)** :
+   - *Solution* : Génération du fichier directement via la commande `cat << 'EOF'` dans le terminal pour garantir des espaces parfaits.
+5. **Erreur SQLite au lieu de PostgreSQL** :
+   - *Solution* : Correction du fichier `.env` (`DB_CONNECTION=pgsql`) et suppression du fichier `database.sqlite`.
+6. **PostgreSQL 18 refusait de démarrer (erreur de volume)** :
+   - *Solution* : Modification du chemin du volume de `/var/lib/postgresql/data` vers `/var/lib/postgresql` (changement dans l'image PostgreSQL 18+).
+7. **Conflit de table `users` déjà existante** :
+   - *Solution* : Suppression du fichier de migration en double et modification du fichier de migration par défaut de Laravel pour y ajouter les champs spécifiques (`role`, `statut_validation`, etc.).
+8. **Docker Buildx instable (`no such job`)** :
+   - *Solution* : Redémarrage de Docker Desktop et utilisation de `DOCKER_BUILDKIT=0` pour forcer l'ancien moteur de construction.
 
-### Prochaines étapes décidées
-- Installer et configurer Sanctum.
-- Créer les routes `/auth/register` et `/auth/login`.
-- Créer les modèles Eloquent (User, Request, Mission, Payment, etc.).
-- Coder les endpoints de l'API (J3-J6).
-- Mettre en place le moteur de détection (J5).
-- Finaliser la machine à états du paiement (J6).
+### En cours
+- **J2 (Socle)** : Terminé. L'authentification est fonctionnelle.
+
+### Prochaines étapes décidées (J3)
+- Créer le `RequestController` (CRUD des 4 types de demandes).
+- Créer le `OfferController` (proposition et acceptation des offres).
+- Configurer les politiques d'accès (rôles client/intervenant).
+- Créer les modèles manquants (Offer, Mission, Payment, etc.).
