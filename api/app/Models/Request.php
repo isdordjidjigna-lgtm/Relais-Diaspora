@@ -28,4 +28,10 @@ class Request extends Model
     {
         return $this->belongsTo(User::class, 'client_id');
     }
+
+    // Relation : Une demande peut recevoir plusieurs offres
+    public function offers()
+    {
+        return $this->hasMany(Offer::class, 'request_id');
+    }
 }
