@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Offer;
-use App\Models\Request as Demande; // On renomme pour éviter le conflit
+use App\Models\Request as Demande; // On renomme pour éviter le conflit avec Illuminate\Http\Request
+use App\Models\Mission; // <-- On importe le modèle Mission
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -39,7 +40,6 @@ class OfferController extends Controller
         }
 
         // 4. Création de l'offre
-        // On récupère le profil intervenant lié à l'utilisateur
         $intervenant = $user->intervenant;
         if (!$intervenant) {
             return response()->json(['message' => 'Profil intervenant introuvable.'], 404);
@@ -82,7 +82,7 @@ class OfferController extends Controller
 
         // 3. Accepter l'offre et refuser les autres
         $offre->update(['statut' => 'acceptee']);
-        
+
         // On refuse toutes les autres offres de cette demande
         Offer::where('request_id', $demande->id)
             ->where('id', '!=', $offre->id)
@@ -94,13 +94,21 @@ class OfferController extends Controller
             'attribuee_at' => now(),
         ]);
 
-        // 5. Créer la mission (le lien entre le client et l'intervenant)
-        // On le fera à l'étape suivante (MissionController)
+        // 5. Créer la mission (Le lien entre le client et l'intervenant)
+        // On utilise l'import Mission en haut du fichier
+        $mission = Mission::create([
+            'request_id' => $demande->id,
+            'offer_id' => $offre->id,
+            'client_id' => $demande->client_id,
+            'intervenant_id' => $offre->intervenant_id,
+            'statut' => 'en_cours',
+        ]);
 
         return response()->json([
             'message' => 'Offre acceptée avec succès.',
             'offre' => $offre,
             'demande' => $demande,
+            'mission' => $mission, // On renvoie la mission pour prouver qu'elle est créée
         ]);
     }
 }
