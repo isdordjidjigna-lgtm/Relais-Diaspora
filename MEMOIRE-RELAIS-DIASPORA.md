@@ -40,3 +40,7 @@
 - Créer le `OfferController` (proposition et acceptation des offres).
 - Configurer les politiques d'accès (rôles client/intervenant).
 - Créer les modèles manquants (Offer, Mission, Payment, etc.).
+
+### Fait (J3 et J4)
+- **J3 (Demandes et Offres)** : Endpoints `POST /requests` (4 types), `GET /requests`, `POST /requests/{id}/offers`, `POST /offers/{id}/accept` fonctionnels. La création automatique de la mission à l'acceptation d'une offre fonctionne.
+- **J4 (Missions)** : Endpoints `GET /missions/{id}`, `POST /missions/{id}/steps` (avec upload de preuve photo), `GET /missions/{id}/steps`. Le journal des étapes est immuable.

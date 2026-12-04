@@ -3,7 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\OfferController;
-use App\Http\Controllers\MissionController; // <-- L'import est ici
+use App\Http\Controllers\MissionController;
+use App\Http\Controllers\MessageController; // <-- L'IMPORT MANQUANT
 use Illuminate\Support\Facades\Route;
 
 // Routes publiques
@@ -22,8 +23,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/requests/{id}/offers', [OfferController::class, 'store']);
     Route::post('/offers/{id}/accept', [OfferController::class, 'accept']);
 
-    // Routes des missions (C'est ici que ça se passe !)
+    // Routes des missions
     Route::get('/missions/{id}', [MissionController::class, 'show']);
     Route::post('/missions/{id}/steps', [MissionController::class, 'addStep']);
     Route::get('/missions/{id}/steps', [MissionController::class, 'getSteps']);
+
+    // Routes du chat
+    Route::get('/missions/{id}/messages', [MessageController::class, 'index']);
+    Route::post('/missions/{id}/messages', [MessageController::class, 'store']);
 });

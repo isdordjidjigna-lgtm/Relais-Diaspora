@@ -20,12 +20,6 @@ services:
       - postgres_data:/var/lib/postgresql
     networks:
       - data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U relais -d relais_diaspora"]
-      interval: 10s
-      timeout: 10s
-      retries: 10
-      start_period: 30s
 
   redis:
     image: docker.m.daocloud.io/library/redis:alpine
@@ -51,10 +45,8 @@ services:
       - app
       - data
     depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      - db
+      - redis
 
 volumes:
   postgres_data:

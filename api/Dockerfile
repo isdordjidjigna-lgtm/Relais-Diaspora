@@ -1,9 +1,7 @@
-# Utilise PHP 8.4 avec FPM (version précise pour éviter les erreurs de manifeste)
-FROM php:8.4.13-fpm-alpine
+# Utilise PHP 8.4 avec FPM
+FROM docker.m.daocloud.io/library/php:8.4-fpm-alpine
 
-# Installe les dépendances...
-
-# Installe les dépendances système nécessaires pour Laravel et PostgreSQL
+# Installe les dépendances système
 RUN apk add --no-cache \
     git \
     curl \
@@ -12,10 +10,14 @@ RUN apk add --no-cache \
     libxml2-dev \
     zip \
     unzip \
-    postgresql-dev
+    postgresql-dev \
+    $PHPIZE_DEPS
 
-# Installe les extensions PHP requises
+# Installe les extensions PHP (PostgreSQL, etc.)
 RUN docker-php-ext-install pdo pdo_pgsql mbstring exif pcntl bcmath gd
+
+# Installe l'extension Redis
+RUN pecl install redis && docker-php-ext-enable redis
 
 # Installe Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -23,7 +25,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Définit le dossier de travail
 WORKDIR /var/www/html
 
-# Copie le code (le reste sera monté par le volume en dev)
+# Copie le code
 COPY . .
 
 # Expose le port par défaut de PHP-FPM
