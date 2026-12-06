@@ -44,3 +44,22 @@
 ### Fait (J3 et J4)
 - **J3 (Demandes et Offres)** : Endpoints `POST /requests` (4 types), `GET /requests`, `POST /requests/{id}/offers`, `POST /offers/{id}/accept` fonctionnels. La création automatique de la mission à l'acceptation d'une offre fonctionne.
 - **J4 (Missions)** : Endpoints `GET /missions/{id}`, `POST /missions/{id}/steps` (avec upload de preuve photo), `GET /missions/{id}/steps`. Le journal des étapes est immuable.
+
+### Fait (J1 à J6)
+- **J1** : Conception (dictionnaire, MCD, MLD, OpenAPI, diagrammes).
+- **J2** : Socle Docker (3 réseaux), Laravel, PostgreSQL, 12 tables, Auth (Sanctum).
+- **J3** : Demandes (4 types), Offres, Acceptation.
+- **J4** : Missions, Étapes avec preuves photo.
+- **J5** : Chat, Moteur de détection, Alertes.
+- **J6** : Paiement (6 états), Webhook HMAC, Journal comptable.
+- **Seeders** : Comptes de démonstration (client, intervenant, responsable).
+- **README** : Documentation complète avec instructions de lancement.
+
+### En cours
+- **J7** : Appels (LiveKit), WAF (ModSecurity), PWA offline, accessibilité.
+
+### Prochaines étapes
+- Configurer le WAF en mode blocage.
+- Coder les appels audio avec LiveKit.
+- Mettre en place la PWA (offline).
+- Finaliser les tests Playwright.

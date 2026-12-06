@@ -48,5 +48,19 @@ services:
       - db
       - redis
 
+  waf:
+    build:
+      context: .
+      dockerfile: docker/waf/Dockerfile
+    container_name: relais-waf
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    networks:
+      - edge
+      - app
+    depends_on:
+      - api
+
 volumes:
   postgres_data:
