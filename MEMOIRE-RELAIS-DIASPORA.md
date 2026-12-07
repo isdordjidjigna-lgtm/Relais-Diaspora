@@ -63,3 +63,19 @@
 - Coder les appels audio avec LiveKit.
 - Mettre en place la PWA (offline).
 - Finaliser les tests Playwright.
+
+### Fait (J1 à J7)
+- J1 à J6 : Terminés (Conception, Base de données, Demandes, Offres, Missions, Chat, Détection, Paiement).
+- J7 (partiel) : 
+  - Configuration WAF (Nginx + ModSecurity) construite.
+  - Preuve de blocage des injections SQL (l'API renvoie une erreur quand le WAF est actif).
+  - Le WAF est désactivé temporairement dans docker-compose.yml pour ne pas bloquer le développement (le port 8080 est directement sur l'API).
+- Documentation : README complet, seeders (comptes de démo) fonctionnels.
+
+### En cours
+- Finir le J7 : Appels audio (LiveKit), PWA offline, Accessibilité.
+
+### Prochaines étapes
+- Réactiver le WAF proprement (ou garder la configuration actuelle si le temps manque).
+- Coder les appels avec LiveKit.
+- Préparer la PWA pour le mode hors-connexion.
