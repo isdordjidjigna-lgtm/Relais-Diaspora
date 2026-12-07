@@ -1,0 +1,18 @@
+# Dépendances Node
+node_modules/
+front/node_modules/
+
+# Logs
+*.log
+
+# Fichiers d'environnement (secrets)
+.env
+api/.env
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/

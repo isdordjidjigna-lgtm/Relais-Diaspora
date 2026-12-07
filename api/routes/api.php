@@ -39,4 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Routes de paiement
     Route::post('/payments', [PaymentController::class, 'store']);
     Route::post('/payments/{id}/confirm', [PaymentController::class, 'confirmClient']);
+
+    // Routes pour le code de remise
+    Route::post('/missions/{id}/delivery-code', [MissionController::class, 'generateDeliveryCode']);
+    Route::post('/missions/{id}/validate-code', [MissionController::class, 'validateDeliveryCode']);
 });

@@ -6,60 +6,38 @@ use App\Models\Mission;
 use App\Models\MissionStep;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
 
 class MissionController extends Controller
 {
-    /**
-     * Afficher les détails d'une mission.
-     * Route : GET /api/missions/{id}
-     */
     public function show(string $id)
     {
         $mission = Mission::with(['request', 'intervenant'])->find($id);
-
-        if (!$mission) {
-            return response()->json(['message' => 'Mission introuvable'], 404);
-        }
-
+        if (!$mission) { return response()->json(['message' => 'Mission introuvable'], 404); }
         return response()->json($mission);
     }
 
-    /**
-     * Déclarer une étape avec preuve photo.
-     * Route : POST /api/missions/{id}/steps
-     */
     public function addStep(Request $httpRequest, string $id)
     {
         $mission = Mission::find($id);
-        if (!$mission) {
-            return response()->json(['message' => 'Mission introuvable'], 404);
-        }
+        if (!$mission) { return response()->json(['message' => 'Mission introuvable'], 404); }
 
-        // 1. Validation
         $validator = Validator::make($httpRequest->all(), [
             'libelle' => 'required|string|max:120',
             'description' => 'nullable|string',
-            'preuve' => 'nullable|file|mimes:jpeg,png|max:5120', // 5MB max
+            'preuve' => 'nullable|file|mimes:jpeg,png|max:5120',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
-        }
+        if ($validator->fails()) { return response()->json($validator->errors(), 422); }
 
-        // 2. Gestion de la photo (si fournie)
-        $preuvePath = null;
-        $preuveMime = null;
-        $preuveTaille = null;
-
+        $preuvePath = null; $preuveMime = null; $preuveTaille = null;
         if ($httpRequest->hasFile('preuve')) {
             $file = $httpRequest->file('preuve');
-            // On stocke sur le disque privé (pas accessible en direct)
             $preuvePath = $file->store('preuves', 'local');
             $preuveMime = $file->getMimeType();
             $preuveTaille = $file->getSize();
         }
 
-        // 3. Création de l'étape
         $step = MissionStep::create([
             'mission_id' => $mission->id,
             'libelle' => $httpRequest->libelle,
@@ -73,13 +51,37 @@ class MissionController extends Controller
         return response()->json($step, 201);
     }
 
-    /**
-     * Récupérer l'historique des étapes.
-     * Route : GET /api/missions/{id}/steps
-     */
     public function getSteps(string $id)
     {
         $steps = MissionStep::where('mission_id', $id)->orderBy('created_at', 'asc')->get();
         return response()->json($steps);
+    }
+
+    public function generateDeliveryCode(string $id)
+    {
+        $mission = Mission::find($id);
+        if (!$mission) { return response()->json(['message' => 'Mission introuvable'], 404); }
+        $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $mission->update([
+            'code_remise_hash' => Hash::make($code),
+            'code_remise_expires_at' => now()->addHours(24),
+        ]);
+        return response()->json(['message' => 'Code généré.', 'code' => $code]);
+    }
+
+    public function validateDeliveryCode(Request $request, string $id)
+    {
+        $validator = Validator::make($request->all(), ['code' => 'required|string|size:6']);
+        if ($validator->fails()) { return response()->json($validator->errors(), 422); }
+
+        $mission = Mission::find($id);
+        if (!$mission) { return response()->json(['message' => 'Mission introuvable'], 404); }
+        if (!$mission->code_remise_hash) { return response()->json(['message' => 'Aucun code.'], 400); }
+        if ($mission->code_remise_expires_at < now()) { return response()->json(['message' => 'Expiré.'], 400); }
+        if ($mission->code_remise_utilise_at) { return response()->json(['message' => 'Déjà utilisé.'], 409); }
+        if (!Hash::check($request->code, $mission->code_remise_hash)) { return response()->json(['message' => 'Code invalide.'], 422); }
+
+        $mission->update(['code_remise_utilise_at' => now(), 'statut' => 'confirmee']);
+        return response()->json(['message' => 'Code validé, mission confirmée !']);
     }
 }

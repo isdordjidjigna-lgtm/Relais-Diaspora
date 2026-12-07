@@ -1,6 +1,6 @@
-# Guide de passation Back-end (J5)
+# Guide de passation Back-end (J5 à J7)
 
-Ce document est destiné à mon binôme pour lui expliquer le fonctionnement du back-end que j'ai développé durant les J1 à J4.
+Ce document est destiné à mon binôme pour lui expliquer le fonctionnement du back-end que j'ai développé durant les J1 à J7.
 
 ## 1. Architecture du projet
 - **Framework** : Laravel 13 (PHP 8.4).
@@ -8,6 +8,7 @@ Ce document est destiné à mon binôme pour lui expliquer le fonctionnement du 
 - **Cache et files d'attente** : Redis (conteneur Docker).
 - **Authentification** : Laravel Sanctum (Tokens Bearer).
 - **Docker** : 3 réseaux cloisonnés (edge, app, data). Le dossier `api/` contient tout le code source.
+- **WAF** : Nginx + ModSecurity (configuré mais désactivé temporairement pour le développement).
 
 ## 2. Base de données (12 tables)
 Les tables ont été créées avec les migrations Laravel. Voici les principales :
@@ -16,8 +17,12 @@ Les tables ont été créées avec les migrations Laravel. Voici les principales
 - `offers` : Les propositions de prix/délai des intervenants.
 - `missions` : Créées automatiquement à l'acceptation d'une offre.
 - `mission_steps` : Journal des étapes avec preuves photo (immuable).
-- `messages` : Chat (à implémenter au J5).
-- `payments` : Paiement à double confirmation (à implémenter au J6).
+- `messages` : Chat (contenu filtré + détection).
+- `detection_alerts` : Alertes générées par le moteur de détection.
+- `payments` : Paiement à double confirmation (machine à états).
+- `payment_ledger` : Journal comptable immuable.
+- `disputes` : Litiges.
+- `reviews` : Avis (à implémenter).
 
 ## 3. Routes de l'API (testées avec succès)
 Toutes les routes sont dans `api/routes/api.php`.
@@ -44,9 +49,19 @@ Toutes les routes sont dans `api/routes/api.php`.
 - `POST /api/missions/{id}/steps` : Ajouter une étape avec preuve photo (multipart).
 - `GET /api/missions/{id}/steps` : Historique des étapes.
 
+### Chat (protégées)
+- `GET /api/missions/{id}/messages` : Historique des messages filtrés.
+- `POST /api/missions/{id}/messages` : Envoyer un message (détection automatique).
+
+### Paiement (protégées)
+- `POST /api/payments` : Initier un paiement (Header `Idempotency-Key` obligatoire).
+- `POST /api/payments/{id}/confirm` : Confirmation client (versement envoyé).
+
+### Webhook (publique)
+- `POST /api/webhooks/psp` : Notification du PSP (signature HMAC).
+
 ## 4. Comment lancer le projet
 1. Ouvrir Docker Desktop.
 2. Dans le terminal, à la racine du projet :
    ```bash
-   docker compose up -d db redis
-   docker compose run --rm -p 8080:8000 api php artisan serve --host=0.0.0.0
+   docker compose up -d
