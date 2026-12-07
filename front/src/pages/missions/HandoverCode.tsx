@@ -1,0 +1,1 @@
+export { HandoverCode as default } from '../MockupScreens'

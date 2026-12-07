@@ -1,0 +1,1 @@
+export { DisputeCreate as default } from '../MockupScreens'

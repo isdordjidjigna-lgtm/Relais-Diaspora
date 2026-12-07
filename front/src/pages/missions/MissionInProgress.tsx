@@ -1,0 +1,1 @@
+export { MissionInProgress as default } from '../MockupScreens'

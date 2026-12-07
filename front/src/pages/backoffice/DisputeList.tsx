@@ -1,0 +1,1 @@
+export { AdminArbitration as default } from '../MockupScreens'
