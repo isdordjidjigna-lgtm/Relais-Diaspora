@@ -300,12 +300,12 @@ export function ProviderProfile() {
 const availableRequests = [
   ['Réfection d’une toiture', 'Construction', 'Kpalimé', '350 000 FCFA'],
   ['Réparation d’une plomberie', 'Service', 'Lomé', '80 000 FCFA'],
-  ['Suivi d’un dossier de terrain', 'Démarches', 'Atakpamé', '150 000 FCFA'],
+  ['Surveillance d’une maison', 'Maison', 'Atakpamé', '150 000 FCFA'],
 ]
 
 export function AvailableRequests() {
   const [filter, setFilter] = useState('Toutes')
-  const filters = ['Toutes', 'Construction', 'Service', 'Achats']
+  const filters = ['Toutes', 'Construction', 'Service', 'Course', 'Maison']
   const visibleRequests =
     filter === 'Toutes'
       ? availableRequests
@@ -359,16 +359,16 @@ export function AvailableRequests() {
 
 export function ProviderMissions() {
   const missions = [
-    ['Réfection d’une toiture', 'Client Ama K. · 310 000 FCFA', 'Sur place', 'bg-primaire1 text-primaire'],
+    ['Réfection d’une toiture', 'Client Ama K. · 310 000 FCFA', 'En cours', 'bg-primaire1 text-primaire'],
     ['Réparation d’une plomberie', 'Client Yao B. · 75 000 FCFA', 'En route', 'bg-accent1 text-alerte'],
-    ['Achat de matériaux', 'Client Edem L. · 118 000 FCFA', 'Preuve déposée', 'bg-succes1 text-succes'],
+    ['Courses à livrer', 'Client Edem L. · 118 000 FCFA', 'Preuve déposée', 'bg-succes1 text-succes'],
   ]
 
   return (
     <div className="px-4 py-6 sm:px-6">
       <PageTitle title="Mes missions" />
       <div className="mb-4 flex gap-2">
-        {['En cours', 'Terminées', 'Sur place'].map((tab, index) => (
+        {['En cours', 'Terminées'].map((tab, index) => (
           <span
             key={tab}
             className={`rounded-full px-3 py-2 text-xs font-semibold ${
@@ -411,13 +411,13 @@ export function MissionInProgress() {
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-bold text-texte">Réfection d’une toiture</h2>
           <span className="rounded-full bg-accent1 px-3 py-1 text-xs font-bold text-alerte">
-            Sur place
+            En cours
           </span>
         </div>
         <p className="mt-3 text-2xl font-bold text-texte">310 000 FCFA</p>
         <p className="mt-1 text-sm text-succes">Fonds sécurisés (simulé)</p>
         <ol className="mt-6 space-y-3">
-          {['Offre acceptée', 'En route', 'Sur place', 'Preuve déposée', 'Code de remise saisi'].map((step, index) => (
+          {['Offre acceptée', 'En cours', 'Preuve déposée', 'En route', 'Code de remise saisi'].map((step, index) => (
             <li key={step} className="flex items-center gap-3 text-sm">
               <span className={`flex h-7 w-7 items-center justify-center rounded-full ${index < 3 ? 'bg-bouton text-white' : 'bg-primaire1 text-primaire'}`}>
                 {index < 3 ? <Check size={15} /> : index + 1}

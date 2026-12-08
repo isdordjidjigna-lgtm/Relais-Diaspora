@@ -5,14 +5,14 @@ import {
   Building2,
   Check,
   ClipboardList,
+  House,
   ShoppingCart,
-  Wrench,
 } from 'lucide-react'
 import { apiRequest } from '../../api/client'
 import type { components } from '../../api/types'
 
 type RequestType = components['schemas']['RequestType']
-type ServiceChoice = 'construction' | 'demarches' | 'achats' | 'service'
+type ServiceChoice = RequestType
 
 const serviceOptions: {
   id: ServiceChoice
@@ -29,25 +29,25 @@ const serviceOptions: {
     icon: Building2,
   },
   {
-    id: 'demarches',
-    type: 'service',
-    title: 'Démarches',
-    detail: 'Papiers, administration, suivi de dossier',
-    icon: ClipboardList,
-  },
-  {
-    id: 'achats',
-    type: 'course',
-    title: 'Achats',
-    detail: 'Matériaux, équipements, courses',
-    icon: ShoppingCart,
-  },
-  {
     id: 'service',
     type: 'service',
     title: 'Service',
-    detail: 'Réparation, entretien, assistance',
-    icon: Wrench,
+    detail: 'Formalités et assistance',
+    icon: ClipboardList,
+  },
+  {
+    id: 'course',
+    type: 'course',
+    title: 'Course',
+    detail: 'Acheter et livrer des articles',
+    icon: ShoppingCart,
+  },
+  {
+    id: 'maison',
+    type: 'maison',
+    title: 'Maison',
+    detail: '',
+    icon: House,
   },
 ]
 
@@ -61,9 +61,14 @@ function NewRequest() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const requestedType = searchParams.get('type')
+  const legacyChoice =
+    requestedType === 'demarches'
+      ? 'service'
+      : requestedType === 'achats'
+        ? 'course'
+        : requestedType
   const initialChoice =
-    serviceOptions.find(option => option.id === requestedType)?.id ??
-    serviceOptions.find(option => option.type === requestedType)?.id ??
+    serviceOptions.find(option => option.id === legacyChoice)?.id ??
     'construction'
 
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -75,6 +80,8 @@ function NewRequest() {
   const [lieu, setLieu] = useState('')
   const [delai, setDelai] = useState('')
   const [rendezVous, setRendezVous] = useState('')
+  const [periodeDebut, setPeriodeDebut] = useState('')
+  const [periodeFin, setPeriodeFin] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -97,13 +104,22 @@ function NewRequest() {
         setError('Le budget doit être un montant entier positif en FCFA.')
         return
       }
-    } else if (choice === 'achats') {
+    } else if (choice === 'course') {
       if (!articles.trim() || !lieu.trim() || !delai) {
         setError('Renseignez les articles, la ville et la date souhaitée.')
         return
       }
       if (!Number.isSafeInteger(Number(budget)) || Number(budget) <= 0) {
         setError('Le budget doit être un montant entier positif en FCFA.')
+        return
+      }
+    } else if (choice === 'maison') {
+      if (!title.trim() || !periodeDebut || !periodeFin) {
+        setError('Renseignez l’annonce et les dates de la période.')
+        return
+      }
+      if (periodeFin < periodeDebut) {
+        setError('La date de fin doit être après la date de début.')
         return
       }
     } else {
@@ -123,7 +139,7 @@ function NewRequest() {
 
     let payload: components['schemas']['RequestCreate']['payload']
 
-    if (choice === 'achats') {
+    if (choice === 'course') {
       const budgetValue = Number(budget)
       const requestDeadline = new Date(delai)
       const articleList = articles
@@ -164,6 +180,23 @@ function NewRequest() {
       payload = {
         description: `${title} · ${lieu}\n\n${description}`.trim(),
         devis_attendu: budgetValue,
+      }
+    } else if (choice === 'maison') {
+      if (
+        !title.trim() ||
+        !periodeDebut ||
+        !periodeFin ||
+        periodeFin < periodeDebut
+      ) {
+        setError('Vérifiez l’annonce et les dates de la période.')
+        setStep(2)
+        return
+      }
+
+      payload = {
+        annonce: title.trim(),
+        periode_debut: periodeDebut,
+        periode_fin: periodeFin,
       }
     } else {
       const appointment = new Date(rendezVous)
@@ -231,7 +264,7 @@ function NewRequest() {
         <p className="mt-3 text-sm font-bold uppercase tracking-wide text-turquoise">
           Étape {step} sur 3 ·{' '}
           {step === 1
-            ? 'Type de service'
+            ? 'Type de demande'
             : step === 2
               ? 'Détails'
               : 'Récapitulatif'}
@@ -240,7 +273,7 @@ function NewRequest() {
         {step === 1 && (
           <section className="mt-5 space-y-4">
             <h2 className="text-2xl font-bold text-texte sm:text-3xl">
-              Quel service souhaitez-vous ?
+              Quel type de demande ?
             </h2>
             <div className="space-y-3">
               {serviceOptions.map(option => {
@@ -265,9 +298,11 @@ function NewRequest() {
                       <span className="block font-bold text-texte sm:text-lg">
                         {option.title}
                       </span>
-                      <span className="mt-1 block text-sm leading-5 text-texte2">
-                        {option.detail}
-                      </span>
+                      {option.detail && (
+                        <span className="mt-1 block text-sm leading-5 text-texte2">
+                          {option.detail}
+                        </span>
+                      )}
                     </span>
                     {selected && (
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bouton text-white">
@@ -293,7 +328,7 @@ function NewRequest() {
             <h2 className="text-2xl font-bold text-texte">Détails</h2>
             <p className="mt-1 text-sm text-texte2">{selectedService.title}</p>
             <div className="mt-5 space-y-4">
-              {choice === 'achats' ? (
+              {choice === 'course' ? (
                 <>
                   <label className="block text-sm font-semibold text-texte2">
                     Liste des articles
@@ -336,6 +371,41 @@ function NewRequest() {
                       min={minDateTime}
                       value={delai}
                       onChange={event => setDelai(event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                </>
+              ) : choice === 'maison' ? (
+                <>
+                  <label className="block text-sm font-semibold text-texte2">
+                    Annonce
+                    <textarea
+                      required
+                      rows={3}
+                      value={title}
+                      onChange={event => setTitle(event.target.value)}
+                      placeholder="Décrivez le service attendu pour votre maison"
+                      className={`${inputClass} h-auto py-3`}
+                    />
+                  </label>
+                  <label className="block text-sm font-semibold text-texte2">
+                    Début de la période
+                    <input
+                      required
+                      type="date"
+                      value={periodeDebut}
+                      onChange={event => setPeriodeDebut(event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className="block text-sm font-semibold text-texte2">
+                    Fin de la période
+                    <input
+                      required
+                      type="date"
+                      min={periodeDebut || undefined}
+                      value={periodeFin}
+                      onChange={event => setPeriodeFin(event.target.value)}
                       className={inputClass}
                     />
                   </label>
@@ -388,7 +458,7 @@ function NewRequest() {
                       className={`${inputClass} h-auto py-3`}
                     />
                   </label>
-                  {choice !== 'construction' && (
+                  {choice === 'service' && (
                     <label className="block text-sm font-semibold text-texte2">
                       Date du rendez-vous
                       <input
@@ -439,7 +509,7 @@ function NewRequest() {
             </h2>
             <dl className="mt-5 divide-y divide-bordure">
               <div className="flex justify-between gap-4 py-3">
-                <dt className="text-sm text-texte2">Service</dt>
+                <dt className="text-sm text-texte2">Type de demande</dt>
                 <dd className="text-right text-sm font-semibold text-texte">
                   {selectedService.title}
                 </dd>
@@ -469,7 +539,7 @@ function NewRequest() {
               <div className="py-3">
                 <dt className="text-sm text-texte2">Description</dt>
                 <dd className="mt-1 whitespace-pre-line text-sm font-medium text-texte">
-                  {description || articles || '—'}
+                  {description || articles || (choice === 'maison' ? title : '') || '—'}
                 </dd>
               </div>
             </dl>

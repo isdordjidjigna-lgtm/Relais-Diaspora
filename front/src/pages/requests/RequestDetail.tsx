@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { apiRequest } from '../../api/client'
 import type { components } from '../../api/types'
+import { statusLabels, typeLabels } from './labels'
 
 type RequestItem = components['schemas']['Request']
 
@@ -90,7 +91,7 @@ function RequestDetail() {
             <div>
               <dt className="text-xs font-medium uppercase text-discret">Type</dt>
               <dd className="mt-1 font-semibold capitalize text-texte">
-                {request.type}
+                {request.type ? typeLabels[request.type] : 'Indisponible'}
               </dd>
             </div>
             <div>
@@ -98,7 +99,7 @@ function RequestDetail() {
                 Statut
               </dt>
               <dd className="mt-1 font-semibold text-texte">
-                {request.statut?.replaceAll('_', ' ') ?? 'Indisponible'}
+                {request.statut ? statusLabels[request.statut] : 'Indisponible'}
               </dd>
             </div>
             {request.created_at && (

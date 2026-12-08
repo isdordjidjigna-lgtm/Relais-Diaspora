@@ -7,7 +7,7 @@ type Decision = 'À examiner' | 'Validé' | 'Refusé'
 const initialProviders = [
   { name: 'Kofi M.', letter: 'K', specialty: 'Construction · Kpalimé', status: 'À examiner' as Decision },
   { name: 'Yao A.', letter: 'Y', specialty: 'Service · Lomé', status: 'À examiner' as Decision },
-  { name: 'Edem T.', letter: 'E', specialty: 'Achats · Atakpamé', status: 'À examiner' as Decision },
+  { name: 'Edem T.', letter: 'E', specialty: 'Course · Atakpamé', status: 'À examiner' as Decision },
 ]
 
 function IntervenantValidation() {
