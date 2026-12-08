@@ -77,6 +77,7 @@ export async function apiRequest<T>(
     if (error instanceof TypeError) {
       throw new Error(
         `Connexion à l’API impossible (${API_BASE_URL}). Vérifiez que le backend est démarré et que le CORS autorise l’adresse du frontend.`,
+        { cause: error },
       )
     }
     throw error
