@@ -4,16 +4,16 @@ import {
   ArrowRight,
   Building2,
   ClipboardList,
+  House,
   Plus,
   ShoppingCart,
-  Wrench,
 } from 'lucide-react'
 
 const services = [
   { title: 'Construction', icon: Building2, choice: 'construction' },
-  { title: 'Démarches', icon: ClipboardList, choice: 'demarches' },
-  { title: 'Achats', icon: ShoppingCart, choice: 'achats' },
-  { title: 'Service', icon: Wrench, choice: 'service' },
+  { title: 'Service', icon: ClipboardList, choice: 'service' },
+  { title: 'Course', icon: ShoppingCart, choice: 'course' },
+  { title: 'Maison', icon: House, choice: 'maison' },
 ]
 
 const requests = [
@@ -25,7 +25,7 @@ const requests = [
     path: '/suivi/1/offres',
   },
   {
-    title: 'Achat de matériaux à Lomé',
+    title: 'Suivi de chantier à Lomé',
     detail: 'Budget : 120 000 FCFA · mission en cours',
     status: 'Fonds sécurisés',
     tone: 'bg-succes1 text-succes',

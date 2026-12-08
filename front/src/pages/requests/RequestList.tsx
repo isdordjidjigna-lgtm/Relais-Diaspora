@@ -3,26 +3,9 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, PlusCircle } from 'lucide-react'
 import { apiRequest } from '../../api/client'
 import type { components } from '../../api/types'
+import { statusLabels, typeLabels } from './labels'
 
 type RequestItem = components['schemas']['Request']
-
-const statusLabels: Record<NonNullable<RequestItem['statut']>, string> = {
-  publiee: 'Publiée',
-  attribuee: 'Attribuée',
-  en_cours: 'En cours',
-  preuve_deposee: 'Preuve déposée',
-  en_route: 'En route',
-  livree: 'Livrée',
-  confirmee: 'Confirmée',
-  annulee: 'Annulée',
-}
-
-const typeLabels: Record<NonNullable<RequestItem['type']>, string> = {
-  course: 'Courses',
-  service: 'Service',
-  maison: 'Maison',
-  construction: 'Construction',
-}
 
 function RequestList() {
   const [requests, setRequests] = useState<RequestItem[]>([])
