@@ -1,19 +1,68 @@
-# =====================================================================
-# FICHIER DOCKER COMPOSE - RELAIS DIASPORA (Phase 1 : Init Laravel)
-# Ce fichier sera enrichi plus tard avec les réseaux cloisonnés (edge, app, data)
-# =====================================================================
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
 
 services:
-  # Service temporaire pour exécuter Composer et installer Laravel
-  api-setup:
-    # Utilise l'image officielle Composer (qui contient déjà PHP 8.4)
-    image: composer:latest
-    # On monte le dossier local dans le conteneur
+  db:
+    image: docker.m.daocloud.io/library/postgres:18-alpine
+    container_name: relais-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: relais_diaspora
+      POSTGRES_USER: relais
+      POSTGRES_PASSWORD: secret_password
     volumes:
-      - ./:/app
-    # On se place dans le dossier /app
-    working_dir: /app
-    # On exécute la création du projet Laravel dans un sous-dossier "api"
-    # --prefer-dist : télécharge l'archive plutôt que le dépôt git (plus rapide)
-    # --ignore-platform-reqs : évite les erreurs si des extensions manquent
-    command: create-project laravel/laravel:^13.0 api --prefer-dist --no-interaction --ignore-platform-reqs
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - data
+
+  redis:
+    image: docker.m.daocloud.io/library/redis:alpine
+    container_name: relais-redis
+    restart: unless-stopped
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: relais-api
+    restart: unless-stopped
+    volumes:
+      - ./api:/var/www/html
+    ports:
+      - "8082:8000"
+    networks:
+      - app
+      - data
+    depends_on:
+      - db
+      - redis
+
+  waf:
+    build:
+      context: .
+      dockerfile: docker/waf/Dockerfile
+    container_name: relais-waf
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    networks:
+      - edge
+      - app
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
