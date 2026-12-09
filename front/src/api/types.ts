@@ -797,11 +797,15 @@ export interface components {
         };
         RequestCreate: {
             type: components["schemas"]["RequestType"];
+            titre: string;
+            description: string;
             payload: components["schemas"]["CoursePayload"] | components["schemas"]["ServicePayload"] | components["schemas"]["MaisonPayload"] | components["schemas"]["ConstructionPayload"];
         };
         Request: {
             id?: number;
             type?: components["schemas"]["RequestType"];
+            titre?: string;
+            description?: string;
             /** @enum {string} */
             statut?: "publiee" | "attribuee" | "en_cours" | "preuve_deposee" | "en_route" | "livree" | "confirmee" | "annulee";
             client?: components["schemas"]["User"];

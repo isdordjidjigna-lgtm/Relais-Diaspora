@@ -104,10 +104,15 @@ components:
 
     RequestCreate:
       type: object
-      required: [type, payload]
+      required: [type, titre, description, payload]
       properties:
         type:
           $ref: '#/components/schemas/RequestType'
+        titre:
+          type: string
+          maxLength: 150
+        description:
+          type: string
         payload:
           oneOf:
             - $ref: '#/components/schemas/CoursePayload'
@@ -120,6 +125,8 @@ components:
       properties:
         id: { type: integer }
         type: { $ref: '#/components/schemas/RequestType' }
+        titre: { type: string }
+        description: { type: string }
         statut:
           type: string
           enum: [publiee, attribuee, en_cours, preuve_deposee, en_route, livree, confirmee, annulee]

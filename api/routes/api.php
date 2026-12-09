@@ -8,11 +8,15 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
-// Routes publiques
+// Routes publiques (sans token)
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Route webhook du PSP (publique, protégée par signature HMAC)
+// Alias pour le front (si le front utilise /auth/...)
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/login', [AuthController::class, 'login']);
+
+// Route webhook du PSP
 Route::post('/webhooks/psp', [PaymentController::class, 'webhook']);
 
 // Routes protégées (nécessitent un token)
@@ -20,27 +24,27 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Routes des demandes
+    // Demandes
     Route::apiResource('requests', RequestController::class);
 
-    // Routes des offres
+    // Offres
     Route::post('/requests/{id}/offers', [OfferController::class, 'store']);
     Route::post('/offers/{id}/accept', [OfferController::class, 'accept']);
 
-    // Routes des missions
+    // Missions
     Route::get('/missions/{id}', [MissionController::class, 'show']);
     Route::post('/missions/{id}/steps', [MissionController::class, 'addStep']);
     Route::get('/missions/{id}/steps', [MissionController::class, 'getSteps']);
 
-    // Routes du chat
+    // Chat
     Route::get('/missions/{id}/messages', [MessageController::class, 'index']);
     Route::post('/missions/{id}/messages', [MessageController::class, 'store']);
 
-    // Routes de paiement
+    // Paiement
     Route::post('/payments', [PaymentController::class, 'store']);
     Route::post('/payments/{id}/confirm', [PaymentController::class, 'confirmClient']);
 
-    // Routes pour le code de remise
+    // Code de remise
     Route::post('/missions/{id}/delivery-code', [MissionController::class, 'generateDeliveryCode']);
     Route::post('/missions/{id}/validate-code', [MissionController::class, 'validateDeliveryCode']);
 });

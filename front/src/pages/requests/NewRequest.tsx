@@ -138,14 +138,14 @@ function NewRequest() {
     setError('')
 
     let payload: components['schemas']['RequestCreate']['payload']
+    const articleList = articles
+      .split('\n')
+      .map(item => item.trim())
+      .filter(Boolean)
 
     if (choice === 'course') {
       const budgetValue = Number(budget)
       const requestDeadline = new Date(delai)
-      const articleList = articles
-        .split('\n')
-        .map(item => item.trim())
-        .filter(Boolean)
 
       if (!Number.isSafeInteger(budgetValue) || budgetValue <= 0) {
         setError('Le budget doit être un montant entier positif en FCFA.')
@@ -213,11 +213,30 @@ function NewRequest() {
       }
     }
 
+    const requestTitle =
+      choice === 'course'
+        ? `Course : ${articleList[0] ?? 'articles'}`.slice(0, 150)
+        : choice === 'maison'
+          ? title.trim().replace(/\s+/g, ' ').slice(0, 150)
+          : title.trim()
+    const requestDescription =
+      choice === 'course'
+        ? articleList.join('\n')
+        : choice === 'maison'
+          ? title.trim()
+          : description.trim()
+    const request: components['schemas']['RequestCreate'] = {
+      type: selectedService.type,
+      titre: requestTitle,
+      description: requestDescription,
+      payload,
+    }
+
     setLoading(true)
     try {
       await apiRequest('/requests', {
         method: 'POST',
-        body: JSON.stringify({ type: selectedService.type, payload }),
+        body: JSON.stringify(request),
       })
       navigate('/suivi')
     } catch (err) {
@@ -416,6 +435,7 @@ function NewRequest() {
                     Titre de la demande
                     <input
                       required
+                      maxLength={150}
                       value={title}
                       onChange={event => setTitle(event.target.value)}
                       placeholder="Réfection d’une toiture"

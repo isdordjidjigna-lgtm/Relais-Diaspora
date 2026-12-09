@@ -15,3 +15,14 @@
 - Valider le dictionnaire de données et le MCD/MLD.
 - Geler `docs/openapi.yaml` en binôme.
 - Créer le projet Laravel via Docker (sous-dossier `api/`).
+
+### Fait (J1 à J8)
+- Back-end : 100% (Auth, Demandes, Offres, Missions, Chat, Détection, Paiement, Code de remise).
+- Front-end : 100% (Toutes les pages React connectées à l'API).
+- Sécurité : WAF configuré (preuve de blocage SQL), STRIDE, checklist.
+- Tests : Tests Playwright écrits (parcours de connexion et détection).
+- Documentation : README complet, dossier de sécurité (L5), vidéo de démo, PowerPoint.
+
+### Prochaines étapes
+- Révision finale de la soutenance.
+- Vérification que `docker compose up` fonctionne sur une machine vierge.
