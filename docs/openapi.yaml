@@ -8,13 +8,13 @@ info:
   title: Relais Diaspora API
   version: 1.0.0
   description: |
-    API /api/v1 de la PWA Relais Diaspora.
+    API de la PWA Relais Diaspora.
     Règles transverses :
     - Aucun contact exposé (utiliser les champs *_masked).
     - Détection des coordonnées côté serveur avant diffusion.
     - Paiement avec idempotence et webhooks signés.
 servers:
-  - url: http://localhost:8000/api/v1
+  - url: http://localhost:8082/api
     description: Environnement de développement Docker
 
 tags:
@@ -138,7 +138,7 @@ paths:
   # ---------------------------------------------------------
   # ROUTES : AUTHENTIFICATION
   # ---------------------------------------------------------
-  /auth/register:
+  /register:
     post:
       tags: [Auth]
       summary: Inscription
@@ -159,7 +159,7 @@ paths:
         '201': { description: Créé }
         '422': { description: Données invalides }
 
-  /auth/login:
+  /login:
     post:
       tags: [Auth]
       summary: Connexion

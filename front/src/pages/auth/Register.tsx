@@ -11,7 +11,12 @@ import {
 import { apiRequest } from '../../api/client'
 import BrandSymbol from '../../components/BrandMark'
 
-function Register() {
+type RegisterProps = {
+  embedded?: boolean
+  onSwitchToLogin?: () => void
+}
+
+function Register({ embedded = false, onSwitchToLogin }: RegisterProps) {
   const navigate = useNavigate()
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
@@ -27,7 +32,7 @@ function Register() {
     setLoading(true)
 
     try {
-      await apiRequest('/auth/register', {
+      await apiRequest('/register', {
         method: 'POST',
         body: JSON.stringify({
           display_name: displayName,
@@ -52,10 +57,24 @@ function Register() {
 
   const inputClass =
     'mt-1 h-12 w-full rounded-xl border border-bordure bg-white px-3 text-[15px] font-normal text-texte outline-none transition placeholder:text-discret focus:border-primaire focus:ring-4 focus:ring-primaire1'
+  const Content = embedded ? 'section' : 'main'
 
   return (
-    <div className="min-h-screen bg-fond sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-8">
-      <div className="mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-fond font-sans text-texte shadow-xl sm:min-h-0 sm:overflow-hidden sm:rounded-3xl">
+    <div
+      className={
+        embedded
+          ? 'welcome-auth-form'
+          : 'min-h-screen bg-fond sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-8'
+      }
+    >
+      <div
+        className={
+          embedded
+            ? 'welcome-auth-form__content'
+            : 'mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-fond font-sans text-texte shadow-xl sm:min-h-0 sm:overflow-hidden sm:rounded-3xl'
+        }
+      >
+        {!embedded && (
         <header className="bg-principal px-4 pb-6 pt-5 text-white">
           <button
             type="button"
@@ -75,21 +94,45 @@ function Register() {
             </div>
           </div>
         </header>
+        )}
 
-        <main className="flex-1 space-y-5 px-4 py-6 sm:px-6">
-          <div>
-            <p className="text-lg font-semibold">Rejoignez Relais Diaspora.</p>
+        <Content
+          className={
+            embedded
+              ? 'welcome-auth-form__section welcome-auth-form__section--register'
+              : 'flex-1 space-y-5 px-4 py-6 sm:px-6'
+          }
+        >
+          <div className={embedded ? 'welcome-auth-form__intro' : ''}>
+            <p className={embedded ? '' : 'text-lg font-semibold'}>
+              Rejoignez Relais Diaspora.
+            </p>
             <p className="mt-1 text-sm leading-6 text-texte2">
               Vos informations sont protégées.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            className={embedded ? 'welcome-auth-fields' : 'space-y-4'}
+          >
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold text-texte2">
-              Je suis...
+              <legend
+                className={
+                  embedded
+                    ? 'welcome-auth-label mb-2'
+                    : 'mb-2 text-sm font-semibold text-texte2'
+                }
+              >
+                Je suis...
               </legend>
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-primaire1 p-1">
+              <div
+                className={
+                  embedded
+                    ? 'welcome-auth-role-switch'
+                    : 'grid grid-cols-2 gap-2 rounded-xl bg-primaire1 p-1'
+                }
+              >
               {([
                 ['client', 'Client'],
                 ['intervenant', 'Intervenant'],
@@ -99,11 +142,17 @@ function Register() {
                   type="button"
                   aria-pressed={role === value}
                   onClick={() => setRole(value)}
-                  className={`h-10 rounded-lg text-sm font-semibold transition ${
-                    role === value
-                      ? 'bg-white text-primaire shadow-sm'
-                      : 'text-texte2 hover:text-texte'
-                  }`}
+                  className={
+                    embedded
+                      ? `welcome-auth-role-option ${
+                          role === value ? 'is-active' : ''
+                        }`
+                      : `h-10 rounded-lg text-sm font-semibold transition ${
+                          role === value
+                            ? 'bg-white text-primaire shadow-sm'
+                            : 'text-texte2 hover:text-texte'
+                        }`
+                  }
                 >
                   {label}
                 </button>
@@ -111,13 +160,21 @@ function Register() {
               </div>
             </fieldset>
 
-            <label className="block text-sm font-semibold text-texte2">
+            <label
+              className={
+                embedded
+                  ? 'welcome-auth-label'
+                  : 'block text-sm font-semibold text-texte2'
+              }
+            >
               Nom complet
               <span className="relative block">
                 <UserRound
                   aria-hidden="true"
                   size={18}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-discret"
+                  className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${
+                    embedded ? 'welcome-auth-icon' : 'text-discret'
+                  }`}
                 />
                 <input
                   autoComplete="name"
@@ -125,18 +182,28 @@ function Register() {
                   value={displayName}
                   onChange={event => setDisplayName(event.target.value)}
                   placeholder="Ex. : Akouvi Kossi"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 ${
+                    embedded ? 'welcome-auth-input' : ''
+                  }`}
                 />
               </span>
             </label>
 
-            <label className="block text-sm font-semibold text-texte2">
+            <label
+              className={
+                embedded
+                  ? 'welcome-auth-label'
+                  : 'block text-sm font-semibold text-texte2'
+              }
+            >
               Adresse e-mail
               <span className="relative block">
                 <Mail
                   aria-hidden="true"
                   size={18}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-discret"
+                  className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${
+                    embedded ? 'welcome-auth-icon' : 'text-discret'
+                  }`}
                 />
                 <input
                   autoComplete="email"
@@ -145,18 +212,28 @@ function Register() {
                   value={email}
                   onChange={event => setEmail(event.target.value)}
                   placeholder="exemple@email.com"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 ${
+                    embedded ? 'welcome-auth-input' : ''
+                  }`}
                 />
               </span>
             </label>
 
-            <label className="block text-sm font-semibold text-texte2">
+            <label
+              className={
+                embedded
+                  ? 'welcome-auth-label'
+                  : 'block text-sm font-semibold text-texte2'
+              }
+            >
               Téléphone
               <span className="relative block">
                 <Phone
                   aria-hidden="true"
                   size={18}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-discret"
+                  className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${
+                    embedded ? 'welcome-auth-icon' : 'text-discret'
+                  }`}
                 />
                 <input
                   autoComplete="tel"
@@ -165,18 +242,28 @@ function Register() {
                   value={phone}
                   onChange={event => setPhone(event.target.value)}
                   placeholder="+228 90 00 00 00"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 ${
+                    embedded ? 'welcome-auth-input' : ''
+                  }`}
                 />
               </span>
             </label>
 
-            <label className="block text-sm font-semibold text-texte2">
+            <label
+              className={
+                embedded
+                  ? 'welcome-auth-label'
+                  : 'block text-sm font-semibold text-texte2'
+              }
+            >
               Mot de passe
               <span className="relative block">
                 <LockKeyhole
                   aria-hidden="true"
                   size={18}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-discret"
+                  className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${
+                    embedded ? 'welcome-auth-icon' : 'text-discret'
+                  }`}
                 />
                 <input
                   autoComplete="new-password"
@@ -186,10 +273,18 @@ function Register() {
                   value={password}
                   onChange={event => setPassword(event.target.value)}
                   placeholder="8 caractères minimum"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 ${
+                    embedded ? 'welcome-auth-input' : ''
+                  }`}
                 />
               </span>
-              <span className="mt-1 block text-xs font-normal text-discret">
+              <span
+                className={
+                  embedded
+                    ? 'welcome-auth-helper'
+                    : 'mt-1 block text-xs font-normal text-discret'
+                }
+              >
                 Utilisez au moins 8 caractères.
               </span>
             </label>
@@ -197,7 +292,11 @@ function Register() {
             {error && (
               <p
                 role="alert"
-                className="rounded-xl bg-danger1 px-4 py-3 text-sm text-danger"
+                className={
+                  embedded
+                    ? 'welcome-auth-error'
+                    : 'rounded-xl bg-danger1 px-4 py-3 text-sm text-danger'
+                }
               >
                 {error}
               </p>
@@ -206,23 +305,38 @@ function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="h-12 w-full rounded-xl bg-bouton text-base font-semibold text-white shadow-sm transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire disabled:cursor-not-allowed disabled:bg-none disabled:bg-doux disabled:text-discret"
+              className={
+                embedded
+                  ? 'welcome-auth-submit'
+                  : 'h-12 w-full rounded-xl bg-bouton text-base font-semibold text-white shadow-sm transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire disabled:cursor-not-allowed disabled:bg-none disabled:bg-doux disabled:text-discret'
+              }
             >
               {loading ? 'Création du compte...' : 'Créer mon compte'}
             </button>
           </form>
 
-          <p className="text-center text-sm text-texte2">
+          <p className={embedded ? 'welcome-auth-form__switch' : 'text-center text-sm text-texte2'}>
             Déjà inscrit ?{' '}
-            <Link
-              to="/connexion"
-              className="font-semibold text-primaire underline-offset-4 hover:underline"
-            >
-              Se connecter
-            </Link>
+            {embedded && onSwitchToLogin ? (
+              <button
+                type="button"
+                onClick={onSwitchToLogin}
+                className="welcome-auth-text-button"
+              >
+                Se connecter
+              </button>
+            ) : (
+              <Link
+                to="/connexion"
+                className="font-semibold text-primaire underline-offset-4 hover:underline"
+              >
+                Se connecter
+              </Link>
+            )}
           </p>
-        </main>
+        </Content>
 
+        {!embedded && (
         <footer className="flex items-center justify-center gap-2 px-4 pb-5 text-center text-xs text-discret">
           <ShieldCheck size={15} aria-hidden="true" />
           <span>
@@ -230,6 +344,7 @@ function Register() {
             les autres utilisateurs.
           </span>
         </footer>
+        )}
       </div>
     </div>
   )

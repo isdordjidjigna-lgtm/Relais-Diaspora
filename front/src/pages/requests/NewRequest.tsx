@@ -138,14 +138,16 @@ function NewRequest() {
     setError('')
 
     let payload: components['schemas']['RequestCreate']['payload']
-    const articleList = articles
-      .split('\n')
-      .map(item => item.trim())
-      .filter(Boolean)
+    let requestTitle: string
+    let requestDescription: string
 
     if (choice === 'course') {
       const budgetValue = Number(budget)
       const requestDeadline = new Date(delai)
+      const articleList = articles
+        .split('\n')
+        .map(item => item.trim())
+        .filter(Boolean)
 
       if (!Number.isSafeInteger(budgetValue) || budgetValue <= 0) {
         setError('Le budget doit être un montant entier positif en FCFA.')
@@ -169,6 +171,13 @@ function NewRequest() {
         lieu_livraison: lieu,
         delai: requestDeadline.toISOString(),
       }
+      requestTitle = `Course : ${articleList[0] ?? 'à livrer'}`.slice(0, 150)
+      requestDescription = [
+        `Articles : ${articleList.join(', ')}`,
+        `Lieu de livraison : ${lieu}`,
+        `Budget maximum : ${budgetValue.toLocaleString('fr-FR')} FCFA`,
+        `Date souhaitée : ${requestDeadline.toLocaleString('fr-FR')}`,
+      ].join('\n')
     } else if (choice === 'construction') {
       const budgetValue = Number(budget)
       if (!Number.isSafeInteger(budgetValue) || budgetValue <= 0) {
@@ -181,6 +190,8 @@ function NewRequest() {
         description: `${title} · ${lieu}\n\n${description}`.trim(),
         devis_attendu: budgetValue,
       }
+      requestTitle = title.trim()
+      requestDescription = description.trim()
     } else if (choice === 'maison') {
       if (
         !title.trim() ||
@@ -198,6 +209,8 @@ function NewRequest() {
         periode_debut: periodeDebut,
         periode_fin: periodeFin,
       }
+      requestTitle = title.trim().slice(0, 150)
+      requestDescription = `${title.trim()}\n\nPériode : ${periodeDebut} au ${periodeFin}`
     } else {
       const appointment = new Date(rendezVous)
       if (Number.isNaN(appointment.getTime())) {
@@ -211,21 +224,11 @@ function NewRequest() {
         description: `${lieu ? `${lieu}\n\n` : ''}${description}`.trim(),
         rendez_vous: appointment.toISOString(),
       }
+      requestTitle = title.trim()
+      requestDescription = `${lieu}\n\n${description}`.trim()
     }
 
-    const requestTitle =
-      choice === 'course'
-        ? `Course : ${articleList[0] ?? 'articles'}`.slice(0, 150)
-        : choice === 'maison'
-          ? title.trim().replace(/\s+/g, ' ').slice(0, 150)
-          : title.trim()
-    const requestDescription =
-      choice === 'course'
-        ? articleList.join('\n')
-        : choice === 'maison'
-          ? title.trim()
-          : description.trim()
-    const request: components['schemas']['RequestCreate'] = {
+    const requestBody: components['schemas']['RequestCreate'] = {
       type: selectedService.type,
       titre: requestTitle,
       description: requestDescription,
@@ -236,7 +239,7 @@ function NewRequest() {
     try {
       await apiRequest('/requests', {
         method: 'POST',
-        body: JSON.stringify(request),
+        body: JSON.stringify(requestBody),
       })
       navigate('/suivi')
     } catch (err) {
