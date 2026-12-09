@@ -21,6 +21,20 @@ function getErrorMessage(responseData: unknown, status: number): string {
       if (messages.length > 0) return messages.join('; ')
     }
 
+    const directErrors = Object.entries(responseData)
+      .filter(
+        ([field, value]) =>
+          !['message', 'detail', 'errors'].includes(field) &&
+          (typeof value === 'string' || Array.isArray(value)),
+      )
+      .flatMap(([field, value]) => {
+        const fieldMessages = Array.isArray(value) ? value : [value]
+        return fieldMessages
+          .filter((message): message is string => typeof message === 'string')
+          .map(message => `${field}: ${message}`)
+      })
+    if (directErrors.length > 0) return directErrors.join('; ')
+
     const detail = responseData.detail
     if (typeof detail === 'string' && detail.trim()) return detail
     if (Array.isArray(detail)) {

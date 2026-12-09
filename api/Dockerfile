@@ -1,5 +1,5 @@
 # Utilise PHP 8.4 avec FPM
-FROM docker.m.daocloud.io/library/php:8.4-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 # Installe les dépendances système
 RUN apk add --no-cache \

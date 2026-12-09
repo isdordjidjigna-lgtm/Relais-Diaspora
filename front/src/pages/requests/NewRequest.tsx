@@ -138,6 +138,8 @@ function NewRequest() {
     setError('')
 
     let payload: components['schemas']['RequestCreate']['payload']
+    let requestTitle: string
+    let requestDescription: string
 
     if (choice === 'course') {
       const budgetValue = Number(budget)
@@ -169,6 +171,13 @@ function NewRequest() {
         lieu_livraison: lieu,
         delai: requestDeadline.toISOString(),
       }
+      requestTitle = `Course : ${articleList[0] ?? 'à livrer'}`.slice(0, 150)
+      requestDescription = [
+        `Articles : ${articleList.join(', ')}`,
+        `Lieu de livraison : ${lieu}`,
+        `Budget maximum : ${budgetValue.toLocaleString('fr-FR')} FCFA`,
+        `Date souhaitée : ${requestDeadline.toLocaleString('fr-FR')}`,
+      ].join('\n')
     } else if (choice === 'construction') {
       const budgetValue = Number(budget)
       if (!Number.isSafeInteger(budgetValue) || budgetValue <= 0) {
@@ -181,6 +190,8 @@ function NewRequest() {
         description: `${title} · ${lieu}\n\n${description}`.trim(),
         devis_attendu: budgetValue,
       }
+      requestTitle = title.trim()
+      requestDescription = description.trim()
     } else if (choice === 'maison') {
       if (
         !title.trim() ||
@@ -198,6 +209,8 @@ function NewRequest() {
         periode_debut: periodeDebut,
         periode_fin: periodeFin,
       }
+      requestTitle = title.trim().slice(0, 150)
+      requestDescription = `${title.trim()}\n\nPériode : ${periodeDebut} au ${periodeFin}`
     } else {
       const appointment = new Date(rendezVous)
       if (Number.isNaN(appointment.getTime())) {
@@ -211,13 +224,22 @@ function NewRequest() {
         description: `${lieu ? `${lieu}\n\n` : ''}${description}`.trim(),
         rendez_vous: appointment.toISOString(),
       }
+      requestTitle = title.trim()
+      requestDescription = `${lieu}\n\n${description}`.trim()
+    }
+
+    const requestBody: components['schemas']['RequestCreate'] = {
+      type: selectedService.type,
+      titre: requestTitle,
+      description: requestDescription,
+      payload,
     }
 
     setLoading(true)
     try {
       await apiRequest('/requests', {
         method: 'POST',
-        body: JSON.stringify({ type: selectedService.type, payload }),
+        body: JSON.stringify(requestBody),
       })
       navigate('/suivi')
     } catch (err) {
@@ -416,6 +438,7 @@ function NewRequest() {
                     Titre de la demande
                     <input
                       required
+                      maxLength={150}
                       value={title}
                       onChange={event => setTitle(event.target.value)}
                       placeholder="Réfection d’une toiture"
