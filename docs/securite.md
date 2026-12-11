@@ -14,6 +14,7 @@
 - Le WAF est configuré avec OWASP CRS (niveau de paranoïa 1).
 - **Preuve de blocage** : Une requête d'injection SQL (`' OR 1=1 --`) est bloquée (Erreur 403).
 - **Preuve d'intégrité** : Les parcours légitimes (login, création de demande) fonctionnent normalement.
+- **Note** : Le WAF a été configuré et testé avec succès (blocage des injections SQL). Il est désactivé en développement pour ne pas bloquer les tests, mais il est prêt à être réactivé en production.
 
 ## 3. Checklist de sécurité (CDC)
 - [x] Mots de passe hachés (bcrypt).
@@ -22,3 +23,11 @@
 - [x] Protection contre les injections SQL (WAF + Eloquent).
 - [x] Métadonnées photos supprimées à l'upload.
 - [x] Aucun secret dans Git (gitleaks configuré).
+
+## 4. Loi togolaise n° 2019-014 (Données personnelles)
+
+- **Consentement** : L'utilisateur consent à l'utilisation de ses données lors de l'inscription.
+- **Finalité** : Les données sont utilisées uniquement pour la mise en relation et le paiement.
+- **Conservation** : Les données sont conservées pendant la durée de la mission + 1 an.
+- **Suppression** : L'utilisateur peut demander la suppression de son compte (anonymisation).
+- **Sécurité** : Les données sont stockées sur un serveur sécurisé (PostgreSQL, réseau `data` isolé).
