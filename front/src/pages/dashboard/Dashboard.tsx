@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Bell,
   ArrowRight,
   Building2,
   ClipboardList,
   House,
+  LogOut,
   Plus,
   ShoppingCart,
 } from 'lucide-react'
@@ -34,6 +35,14 @@ const requests = [
 ]
 
 function Dashboard() {
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('role')
+    navigate('/', { replace: true })
+  }
+
   return (
     <div>
       <header className="relative overflow-hidden rounded-b-[2rem] bg-principal px-5 pb-14 pt-8 text-white sm:px-8 sm:pb-16 sm:pt-10 lg:rounded-b-[2.5rem] lg:px-12">
@@ -46,13 +55,23 @@ function Dashboard() {
               Que souhaitez-vous faire aujourd&apos;hui ?
             </h1>
           </div>
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
-          >
-            <Bell size={20} />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
+            >
+              <Bell size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white/20 px-3 text-xs font-semibold text-white transition hover:bg-white/30 sm:px-4 sm:text-sm"
+            >
+              <LogOut size={17} aria-hidden="true" />
+              <span>Déconnexion</span>
+            </button>
+          </div>
         </div>
       </header>
 

@@ -91,7 +91,11 @@
   position: absolute;
   top: 75%;
   left: 66%;
+  display: flex;
   width: max-content;
+  align-items: center;
+  gap: 0.32em;
+  white-space: nowrap;
   margin: 0;
   color: rgb(195 243 247 / 78%);
   font-size: 0.68rem;
@@ -99,6 +103,42 @@
   letter-spacing: 0.18em;
   text-shadow: 0 1px 8px #00131c;
   text-transform: uppercase;
+  animation: welcome-cord-line 9s ease-in-out infinite alternate;
+}
+
+.welcome-cord-word {
+  display: inline-block;
+  animation: welcome-cord-word 9s ease-in-out infinite alternate;
+}
+
+@keyframes welcome-cord-word {
+  0%,
+  15% {
+    opacity: 0.38;
+    transform: translateY(3px);
+  }
+
+  35%,
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  85%,
+  100% {
+    opacity: 0.38;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes welcome-cord-line {
+  from {
+    transform: translateX(-4%);
+  }
+
+  to {
+    transform: translateX(4%);
+  }
 }
 
 .welcome-brand {
@@ -455,6 +495,112 @@
   display: none;
 }
 
+.welcome-auth-back-button {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  align-self: flex-start;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgb(157 220 230 / 38%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  color: #e8fbfd;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.welcome-auth-back-button:hover {
+  border-color: #4cecf3;
+  background: rgb(31 213 224 / 14%);
+  color: #62f2f5;
+}
+
+.welcome-auth-back-button:focus-visible {
+  outline: 2px solid #71f4fa;
+  outline-offset: 3px;
+}
+
+.welcome-auth-home-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  align-self: center;
+  margin-top: 0.25rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgb(157 220 230 / 28%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: #dff7f9;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.welcome-auth-home-button:hover {
+  border-color: #4cecf3;
+  background: rgb(31 213 224 / 12%);
+  color: #62f2f5;
+}
+
+.welcome-auth-home-button:focus-visible {
+  outline: 2px solid #71f4fa;
+  outline-offset: 3px;
+}
+
+.welcome-register-page-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1rem max(0.65rem, env(safe-area-inset-bottom));
+  border-top: 1px solid #e2edf0;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 -8px 24px rgb(14 34 51 / 8%);
+  backdrop-filter: blur(12px);
+}
+
+.welcome-register-home-button {
+  display: flex;
+  min-width: 82px;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #0e6877;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.welcome-register-home-button:hover {
+  background: #edfafa;
+  color: #0aaabd;
+}
+
+.welcome-register-home-button:focus-visible {
+  outline: 2px solid #0aaabd;
+  outline-offset: 2px;
+}
+
 .welcome-auth-role-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -699,6 +845,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-auth-content {
+    animation: none;
+  }
+
+  .welcome-cord-help,
+  .welcome-cord-word {
     animation: none;
   }
 }
