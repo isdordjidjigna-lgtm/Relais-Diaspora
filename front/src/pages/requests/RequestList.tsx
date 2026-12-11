@@ -82,7 +82,7 @@ function RequestList() {
         </section>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {requests.map((request, index) => {
           const detailPath =
             request.id === undefined ? undefined : `/suivi/${request.id}`
@@ -90,7 +90,7 @@ function RequestList() {
           return (
             <li
               key={request.id ?? `request-${index}`}
-              className="rounded-2xl border border-bordure bg-white p-4"
+              className="min-w-0 rounded-2xl border border-bordure bg-white p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

@@ -63,7 +63,7 @@ function PaymentConfirm() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-bordure bg-white p-4"
+          className="mx-auto w-full max-w-3xl space-y-4 rounded-2xl border border-bordure bg-white p-4"
         >
           <p className="text-sm leading-6 text-texte2">
             Confirmez uniquement après avoir validé la remise. Cette action est

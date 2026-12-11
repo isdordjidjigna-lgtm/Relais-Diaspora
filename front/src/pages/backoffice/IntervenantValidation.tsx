@@ -113,11 +113,11 @@ function IntervenantValidation() {
         </p>
       )}
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {visibleProviders.map(provider => (
           <article
             key={provider.name}
-            className="rounded-3xl border border-bordure bg-white p-4 shadow-sm sm:p-5"
+            className="min-w-0 rounded-3xl border border-bordure bg-white p-4 shadow-sm sm:p-5"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bouton text-lg font-bold text-white">
@@ -169,7 +169,7 @@ function IntervenantValidation() {
       {manualOpen && (
         <form
           onSubmit={handleManualValidation}
-          className="mt-4 space-y-4 rounded-2xl border border-bordure bg-white p-4"
+          className="mx-auto mt-4 w-full max-w-3xl space-y-4 rounded-2xl border border-bordure bg-white p-4"
         >
           <label className="block text-sm font-semibold text-texte2">
             Identifiant de l’intervenant

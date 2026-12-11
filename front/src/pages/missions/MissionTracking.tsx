@@ -138,9 +138,9 @@ function MissionTracking() {
       )}
 
       {!loading && !error && (
-        <ol className="space-y-3">
+        <ol className="grid grid-cols-1 gap-3 xl:grid-cols-2">
           {steps.length === 0 && (
-            <li className="rounded-xl border border-bordure bg-white p-4 text-sm text-texte2">
+            <li className="rounded-xl border border-bordure bg-white p-4 text-sm text-texte2 xl:col-span-2">
               Aucune étape n’a encore été déclarée.
             </li>
           )}
@@ -179,7 +179,7 @@ function MissionTracking() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-2xl border border-bordure bg-white p-4"
+        className="mx-auto w-full max-w-5xl space-y-4 rounded-2xl border border-bordure bg-white p-4"
       >
         <h2 className="font-semibold text-texte">Déclarer une étape</h2>
         <label className="block text-sm font-medium text-texte2">

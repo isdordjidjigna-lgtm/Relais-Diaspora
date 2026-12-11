@@ -156,7 +156,18 @@ function LampIllustration({
         <span aria-hidden="true" />
       </button>
       <p className="welcome-cord-help" id="welcome-cord-help">
-        Tirez pour {mode === 'login' ? 'vous inscrire' : 'vous connecter'}
+        {(mode === 'login'
+          ? ['Tirez', 'pour', 'vous', 'inscrire']
+          : ['Tirez', 'pour', 'vous', 'connecter']
+        ).map((word, index) => (
+          <span
+            className="welcome-cord-word"
+            style={{ animationDelay: `${index * 700}ms` }}
+            key={word}
+          >
+            {word}
+          </span>
+        ))}
       </p>
     </div>
   )

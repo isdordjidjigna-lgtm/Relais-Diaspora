@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Bell,
   ArrowRight,
   Building2,
   ClipboardList,
   House,
+  LogOut,
   Plus,
   ShoppingCart,
 } from 'lucide-react'
@@ -34,29 +35,47 @@ const requests = [
 ]
 
 function Dashboard() {
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('role')
+    navigate('/', { replace: true })
+  }
+
   return (
     <div>
       <header className="relative overflow-hidden rounded-b-[2rem] bg-principal px-5 pb-14 pt-8 text-white sm:px-8 sm:pb-16 sm:pt-10 lg:rounded-b-[2.5rem] lg:px-12">
         <div className="pointer-events-none absolute -right-14 -top-20 h-64 w-64 rounded-full border-[34px] border-white/10" />
         <div className="pointer-events-none absolute -bottom-36 right-12 h-64 w-64 rounded-full bg-white/10" />
-        <div className="relative mx-auto flex max-w-5xl items-start justify-between gap-4">
+        <div className="relative mx-auto flex w-full items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-white/90">Bonjour, Ama</p>
             <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
               Que souhaitez-vous faire aujourd&apos;hui ?
             </h1>
           </div>
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
-          >
-            <Bell size={20} />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
+            >
+              <Bell size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white/20 px-3 text-xs font-semibold text-white transition hover:bg-white/30 sm:px-4 sm:text-sm"
+            >
+              <LogOut size={17} aria-hidden="true" />
+              <span>Déconnexion</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto -mt-9 grid max-w-5xl gap-6 px-4 sm:px-6 lg:-mt-10 lg:grid-cols-12 lg:px-8">
+      <div className="relative z-10 mx-auto -mt-9 grid w-full min-w-0 gap-6 px-4 sm:px-6 lg:-mt-10 lg:grid-cols-12 lg:px-8">
         <section className="rounded-2xl border border-white bg-white p-4 shadow-lg shadow-fonce/10 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5 lg:col-span-12">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaire1 text-primaire">
@@ -77,7 +96,7 @@ function Dashboard() {
           </Link>
         </section>
 
-        <section className="lg:col-span-5">
+        <section className="min-w-0 lg:col-span-5">
           <h2 className="mb-3 text-sm font-bold text-texte">Services</h2>
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {services.map(({ title, icon: Icon, choice }) => (
@@ -97,7 +116,7 @@ function Dashboard() {
           </div>
         </section>
 
-        <section className="space-y-3 lg:col-span-7">
+        <section className="min-w-0 space-y-3 lg:col-span-7">
           <h2 className="text-sm font-bold text-texte">Demandes en cours</h2>
           {requests.map(request => (
             <Link

@@ -74,7 +74,7 @@ function MakeOffer() {
       </header>
 
       {submitted ? (
-        <section className="space-y-3 rounded-2xl border border-succes/20 bg-white p-5">
+        <section className="mx-auto w-full max-w-4xl space-y-3 rounded-2xl border border-succes/20 bg-white p-5">
           <p role="status" className="font-semibold text-succes">
             Votre proposition a été envoyée.
           </p>
@@ -91,7 +91,7 @@ function MakeOffer() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-3xl border border-bordure bg-white p-5 shadow-sm sm:p-6"
+          className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 rounded-3xl border border-bordure bg-white p-5 shadow-sm sm:p-6 md:grid-cols-2 md:gap-x-5 md:gap-y-4"
         >
           <label className="block text-sm font-semibold text-texte2">
             Votre prix (FCFA)
@@ -107,7 +107,7 @@ function MakeOffer() {
             />
           </label>
           {Number(price) > 350000 && (
-            <p className="rounded-xl bg-alerte1 px-4 py-3 text-sm text-alerte">
+            <p className="rounded-xl bg-alerte1 px-4 py-3 text-sm text-alerte md:col-span-2">
               Le prix dépasse le plafond de 350 000 FCFA.
             </p>
           )}
@@ -124,19 +124,19 @@ function MakeOffer() {
               className="mt-2 h-12 w-full rounded-xl border border-bordure px-3 text-texte outline-none focus:border-primaire focus:ring-4 focus:ring-primaire1"
             />
           </label>
-          <p className="rounded-2xl bg-primaire1 p-4 text-xs leading-5 text-fonce">
+          <p className="rounded-2xl bg-primaire1 p-4 text-xs leading-5 text-fonce md:col-span-2">
             Ne communiquez aucune coordonnée dans le message : les échanges
             passent uniquement par la messagerie sécurisée.
           </p>
           {error && (
-            <p role="alert" className="rounded-xl bg-danger1 p-3 text-sm text-danger">
+            <p role="alert" className="rounded-xl bg-danger1 p-3 text-sm text-danger md:col-span-2">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={loading || !validRequestId}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-bouton font-semibold text-white disabled:opacity-50"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-bouton font-semibold text-white disabled:opacity-50 md:col-span-2"
           >
             <Send size={17} />
             {loading ? 'Envoi…' : 'Envoyer ma proposition'}

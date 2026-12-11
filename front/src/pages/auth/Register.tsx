@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
+  Home,
   LockKeyhole,
   Mail,
   Phone,
@@ -78,8 +79,8 @@ function Register({ embedded = false, onSwitchToLogin }: RegisterProps) {
         <header className="bg-principal px-4 pb-6 pt-5 text-white">
           <button
             type="button"
-            onClick={() => navigate(-1)}
-            aria-label="Retour"
+            onClick={() => navigate('/')}
+            aria-label="Retour à la première page"
             className="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ArrowLeft size={21} />
@@ -103,6 +104,17 @@ function Register({ embedded = false, onSwitchToLogin }: RegisterProps) {
               : 'flex-1 space-y-5 px-4 py-6 sm:px-6'
           }
         >
+          {embedded && onSwitchToLogin && (
+            <button
+              type="button"
+              onClick={onSwitchToLogin}
+              className="welcome-auth-back-button"
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+              Retour à la connexion
+            </button>
+          )}
+
           <div className={embedded ? 'welcome-auth-form__intro' : ''}>
             <p className={embedded ? '' : 'text-lg font-semibold'}>
               Rejoignez Relais Diaspora.
@@ -334,15 +346,36 @@ function Register({ embedded = false, onSwitchToLogin }: RegisterProps) {
               </Link>
             )}
           </p>
+          {embedded && (
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="welcome-auth-home-button"
+            >
+              <Home size={17} aria-hidden="true" />
+              Retour à la première page
+            </button>
+          )}
         </Content>
 
         {!embedded && (
-        <footer className="flex items-center justify-center gap-2 px-4 pb-5 text-center text-xs text-discret">
-          <ShieldCheck size={15} aria-hidden="true" />
-          <span>
-            Vos coordonnées restent privées : elles ne sont jamais visibles par
-            les autres utilisateurs.
-          </span>
+        <footer className="welcome-register-page-footer">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="welcome-register-home-button"
+            aria-label="Retour à la première page"
+          >
+            <Home size={21} aria-hidden="true" />
+            <span>Première page</span>
+          </button>
+          <div className="flex items-center justify-center gap-2 px-2 text-center text-xs text-discret">
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>
+              Vos coordonnées restent privées : elles ne sont jamais visibles par
+              les autres utilisateurs.
+            </span>
+          </div>
         </footer>
         )}
       </div>

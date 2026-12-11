@@ -83,7 +83,7 @@ function RequestDetail() {
 
       {request && (
         <section className="space-y-4 rounded-2xl border border-bordure bg-white p-4">
-          <dl className="space-y-3">
+          <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <dt className="text-xs font-medium uppercase text-discret">ID</dt>
               <dd className="mt-1 font-semibold text-texte">{request.id}</dd>
@@ -117,7 +117,7 @@ function RequestDetail() {
           {details.length > 0 && (
             <div className="border-t border-bordure pt-4">
               <h2 className="mb-3 font-semibold text-texte">Détails</h2>
-              <dl className="space-y-3">
+              <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {details.map(([key, value]) => (
                   <div key={key}>
                     <dt className="text-xs font-medium text-discret">
