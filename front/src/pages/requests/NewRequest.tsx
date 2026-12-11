@@ -257,7 +257,7 @@ function NewRequest() {
     'mt-1 h-12 w-full rounded-xl border border-bordure bg-white px-4 text-sm text-texte outline-none transition placeholder:text-discret focus:border-primaire focus:ring-4 focus:ring-primaire1'
 
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl bg-fond px-4 pb-8 sm:px-6 lg:pb-12">
+    <div className="mx-auto min-h-dvh w-full max-w-3xl bg-fond px-4 pb-8 sm:px-6 lg:max-w-5xl lg:pb-12 xl:max-w-6xl">
       <header className="-mx-4 flex items-center gap-4 bg-white px-4 py-5 sm:-mx-6 sm:px-6">
         <button
           type="button"

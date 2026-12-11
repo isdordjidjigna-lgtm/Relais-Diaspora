@@ -68,7 +68,7 @@ function PaymentInit() {
         </div>
       </header>
 
-      <div className="flex gap-3 rounded-xl bg-primaire1 p-4 text-sm leading-5 text-fonce">
+      <div className="mx-auto flex w-full max-w-4xl gap-3 rounded-xl bg-primaire1 p-4 text-sm leading-5 text-fonce">
         <ShieldCheck className="shrink-0" size={19} />
         <p>
           Le paiement est idempotent : une nouvelle tentative avec la même clé
@@ -77,7 +77,7 @@ function PaymentInit() {
       </div>
 
       {success ? (
-        <section className="space-y-3 rounded-2xl border border-succes/20 bg-white p-5">
+        <section className="mx-auto w-full max-w-4xl space-y-3 rounded-2xl border border-succes/20 bg-white p-5">
           <p role="status" className="font-semibold text-succes">
             Paiement initialisé pour la mission {missionId}.
           </p>
@@ -96,7 +96,7 @@ function PaymentInit() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-bordure bg-white p-4"
+          className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 rounded-2xl border border-bordure bg-white p-4 md:grid-cols-2 md:gap-5"
         >
           <label className="block text-sm font-semibold text-texte2">
             Identifiant de mission
@@ -122,14 +122,14 @@ function PaymentInit() {
             />
           </label>
           {error && (
-            <p role="alert" className="rounded-xl bg-danger1 p-3 text-sm text-danger">
+            <p role="alert" className="rounded-xl bg-danger1 p-3 text-sm text-danger md:col-span-2">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-xl bg-bouton font-semibold text-white disabled:opacity-50"
+            className="h-12 w-full rounded-xl bg-bouton font-semibold text-white disabled:opacity-50 md:col-span-2"
           >
             {loading ? 'Initialisation…' : 'Initier le paiement'}
           </button>

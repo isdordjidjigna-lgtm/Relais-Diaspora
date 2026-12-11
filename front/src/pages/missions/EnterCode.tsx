@@ -46,7 +46,7 @@ function EnterCode() {
       >
         <ArrowLeft size={18} /> Retour
       </button>
-      <section className="space-y-4 rounded-2xl border border-bordure bg-white p-5">
+      <section className="mx-auto w-full max-w-xl space-y-4 rounded-2xl border border-bordure bg-white p-5">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primaire1 text-primaire">
           <KeyRound size={23} />
         </div>

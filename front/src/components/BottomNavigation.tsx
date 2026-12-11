@@ -49,9 +49,9 @@ function BottomNavigation() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed bottom-0 left-1/2 z-50 w-full max-w-6xl -translate-x-1/2 border-t border-bordure bg-white/95 px-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(14,34,51,0.08)] backdrop-blur"
+      className="fixed bottom-0 left-0 z-50 w-full border-t border-bordure bg-white/95 px-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(14,34,51,0.08)] backdrop-blur"
     >
-      <div className="mx-auto flex max-w-2xl items-center justify-around">
+      <div className="mx-auto flex w-full items-center justify-around">
 
         {navigationItems.map((item) => {
           const Icon = item.icon

@@ -102,7 +102,7 @@ function MissionChat() {
               setError('Saisissez un identifiant de mission valide.')
             }
           }}
-          className="space-y-4 rounded-2xl border border-bordure bg-white p-4"
+          className="mx-auto w-full max-w-3xl space-y-4 rounded-2xl border border-bordure bg-white p-4"
         >
           <label className="block text-sm font-semibold text-texte2">
             Identifiant de mission

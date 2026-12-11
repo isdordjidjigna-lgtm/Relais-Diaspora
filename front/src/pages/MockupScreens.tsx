@@ -92,7 +92,7 @@ export function OffersReceived() {
           </button>
         ))}
       </div>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {sortedOffers.map(offer => (
           <article
             key={offer.name}
@@ -329,11 +329,11 @@ export function AvailableRequests() {
           </button>
         ))}
       </div>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {visibleRequests.map(([title, type, city, budget], index) => (
           <article
             key={title}
-            className="rounded-3xl border border-bordure bg-white p-4 shadow-sm sm:p-5"
+            className="min-w-0 rounded-3xl border border-bordure bg-white p-4 shadow-sm sm:p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="font-bold text-texte">{title}</h2>
@@ -379,14 +379,14 @@ export function ProviderMissions() {
           </span>
         ))}
       </div>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {missions.map(([title, details, status, tone], index) => (
           <Link
             key={title}
             to={`/intervenant/missions/${index + 1}`}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-bordure bg-white p-4 shadow-sm"
+            className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-bordure bg-white p-4 shadow-sm"
           >
-            <span>
+            <span className="min-w-0">
               <span className="block font-bold text-texte">{title}</span>
               <span className="mt-1 block text-xs text-texte2">{details}</span>
             </span>
@@ -516,7 +516,7 @@ export function DisputeCreate() {
       <p className="mt-4 rounded-2xl bg-alerte1 p-4 text-xs leading-5 text-alerte">
         Délai restant pour ouvrir un litige : 71 h 12 min.
       </p>
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} className="mx-auto mt-5 w-full max-w-4xl space-y-4">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-texte">
             Motif du litige
@@ -779,9 +779,9 @@ export function AlertList() {
           </button>
         ))}
       </div>
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {visible.map(([name, score, quote, repeat]) => (
-          <article key={name} className="rounded-3xl border border-bordure bg-white p-4 shadow-sm">
+          <article key={name} className="min-w-0 rounded-3xl border border-bordure bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-bold text-texte">{name}</h2>
               <span className="rounded-full bg-accent1 px-3 py-1 text-xs font-bold text-alerte">
@@ -884,7 +884,7 @@ export function MessageList() {
   return (
     <div className="px-4 py-6 sm:px-6">
       <PageTitle title="Messages" />
-      <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
         {conversations.map(([initial, name, message, time], index) => (
           <Link
             key={name}
