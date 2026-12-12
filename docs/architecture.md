@@ -1,5 +1,6 @@
 # Architecture - Relais Diaspora
 
+## 1. Architecture réseau (Docker)
 ```mermaid
 flowchart TB
   U["Navigateur / PWA<br/>(React + TS)"]
@@ -34,4 +35,3 @@ flowchart TB
   WRK --> RD
   SCH --> API
   PAY -->|webhook signé + horodatage| WAF
-
