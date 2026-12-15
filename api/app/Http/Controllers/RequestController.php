@@ -31,7 +31,7 @@ class RequestController extends Controller
      * Créer une nouvelle demande (les 4 types).
      * Route : POST /api/requests
      */
-       public function store(Request $httpRequest)
+    public function store(Request $httpRequest)
     {
         // 1. Validation de base
         $validator = Validator::make($httpRequest->all(), [
@@ -46,7 +46,7 @@ class RequestController extends Controller
 
         // 2. Reconstruction du payload (si le front envoie les données à plat)
         $payload = $httpRequest->input('payload', []);
-        
+
         // Si le payload est vide, on le construit à partir des champs à plat
         if (empty($payload)) {
             if ($httpRequest->type === 'service') {
@@ -87,7 +87,7 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (!$demande) {
+        if (! $demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
@@ -102,7 +102,7 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (!$demande) {
+        if (! $demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
@@ -124,11 +124,12 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (!$demande) {
+        if (! $demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
         $demande->delete();
+
         return response()->json(['message' => 'Demande supprimée']);
     }
 }

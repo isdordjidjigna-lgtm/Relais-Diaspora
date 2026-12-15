@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RequestController;
-use App\Http\Controllers\OfferController;
-use App\Http\Controllers\MissionController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MissionController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RequestController;
 use Illuminate\Support\Facades\Route;
 
 // Routes publiques (sans token)

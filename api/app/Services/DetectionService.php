@@ -34,7 +34,7 @@ class DetectionService
         foreach ($motsSuspects as $mot) {
             if (stripos($texte, $mot) !== false) {
                 $score += 0.3;
-                $regles[] = 'keyword_' . $mot;
+                $regles[] = 'keyword_'.$mot;
             }
         }
 

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Offer;
-use App\Models\Request as Demande; // On renomme pour éviter le conflit avec Illuminate\Http\Request
-use App\Models\Mission; // <-- On importe le modèle Mission
+use App\Models\Mission;
+use App\Models\Offer; // On renomme pour éviter le conflit avec Illuminate\Http\Request
+use App\Models\Request as Demande; // <-- On importe le modèle Mission
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -24,7 +24,7 @@ class OfferController extends Controller
 
         // 2. On vérifie que la demande existe et est encore ouverte
         $demande = Demande::find($requestId);
-        if (!$demande || $demande->statut !== 'publiee') {
+        if (! $demande || $demande->statut !== 'publiee') {
             return response()->json(['message' => 'Demande introuvable ou déjà attribuée.'], 404);
         }
 
@@ -41,7 +41,7 @@ class OfferController extends Controller
 
         // 4. Création de l'offre
         $intervenant = $user->intervenant;
-        if (!$intervenant) {
+        if (! $intervenant) {
             return response()->json(['message' => 'Profil intervenant introuvable.'], 404);
         }
 
@@ -64,7 +64,7 @@ class OfferController extends Controller
     public function accept(Request $httpRequest, string $offerId)
     {
         $offre = Offer::find($offerId);
-        if (!$offre) {
+        if (! $offre) {
             return response()->json(['message' => 'Offre introuvable.'], 404);
         }
 
