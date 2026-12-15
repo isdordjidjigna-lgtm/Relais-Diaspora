@@ -100,5 +100,5 @@ jobs:
       - name: Build de l'image API
         run: docker build -t relais-api ./api
 
-      - name: Build de l'image WAF (ignoré - miroir inaccessible depuis GitHub Actions)
-        run: echo "Build WAF ignoré dans la CI"
+      - name: Build de l'image WAF (ignoré dans la CI)
+        run: echo "Build WAF ignoré dans la CI (miroir inaccessible depuis GitHub Actions)"
