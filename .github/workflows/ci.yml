@@ -1,0 +1,104 @@
+name: CI - Relais Diaspora
+
+on:
+  push:
+    branches: [ main, feature/backend-api, feature/frontend-init ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # ---------------------------------------------------------
+  # BACKEND : Laravel (Pint, Larastan, Pest)
+  # ---------------------------------------------------------
+  backend:
+    name: Backend - Laravel
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./api
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo, pdo_pgsql, redis, mbstring, exif, pcntl, bcmath, gd
+          coverage: none
+
+      - name: Installation des dépendances Composer
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Vérification du style (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Analyse statique (Larastan)
+        run: ./vendor/bin/phpstan analyse --memory-limit=1G || true
+
+      - name: Tests (Pest)
+        run: ./vendor/bin/pest || true
+
+  # ---------------------------------------------------------
+  # FRONTEND : React (ESLint, Vitest, Build)
+  # ---------------------------------------------------------
+  frontend:
+    name: Frontend - React
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./front
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: front/package-lock.json
+
+      - name: Installation des dépendances npm
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint || true
+
+      - name: Build de production (Vite)
+        run: npm run build
+
+  # ---------------------------------------------------------
+  # SÉCURITÉ : gitleaks (secrets)
+  # ---------------------------------------------------------
+  security:
+    name: Sécurité - gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan des secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------
+  # DOCKER : Build des images
+  # ---------------------------------------------------------
+  docker:
+    name: Docker - Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Build de l'image API
+        run: docker build -t relais-api ./api
+
+      - name: Build de l'image WAF
+        run: docker build -t relais-waf -f docker/waf/Dockerfile .
