@@ -20,19 +20,19 @@ return new class extends Migration
             // --- TES CHAMPS SPÉCIFIQUES (Relais Diaspora) ---
             // Nom affiché (pseudonyme possible)
             $table->string('display_name', 80);
-
+            
             // Téléphone (jamais exposé en API)
             $table->string('phone', 30);
-
+            
             // Rôle : client, intervenant, responsable, administrateur
             $table->string('role', 20)->default('client');
-
+            
             // Statut de validation (pour les intervenants)
             $table->string('statut_validation', 20)->default('en_attente');
-
+            
             // Référence de la pièce d'identité (disque privé)
             $table->string('piece_identite_ref')->nullable();
-
+            
             // Date de consentement RGPD (loi togolaise)
             $table->timestamp('consentement_rgpd_at')->nullable();
 

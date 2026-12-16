@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DetectionAlert;
 use App\Models\Message;
-use App\Models\Mission; // On importe le service
-use App\Services\DetectionService;
+use App\Models\Mission;
+use App\Services\DetectionService; // On importe le service
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -32,7 +31,7 @@ class MessageController extends Controller
     public function store(Request $httpRequest, string $missionId, DetectionService $detector)
     {
         $mission = Mission::find($missionId);
-        if (! $mission) {
+        if (!$mission) {
             return response()->json(['message' => 'Mission introuvable'], 404);
         }
 
@@ -60,7 +59,7 @@ class MessageController extends Controller
 
         // 3. Si le message est flaggé, on crée une alerte pour le responsable
         if ($analyse['flagged']) {
-            DetectionAlert::create([
+            \App\Models\DetectionAlert::create([
                 'user_id' => $httpRequest->user()->id,
                 'mission_id' => $mission->id,
                 'message_id' => $message->id,

@@ -38,41 +38,20 @@ class RequestController extends Controller
             'type' => 'required|string|in:course,service,maison,construction',
             'titre' => 'required|string|max:150',
             'description' => 'required|string',
+            'payload' => 'required|array', // Les champs spécifiques au type
         ]);
 
         if ($validator->fails()) {
             return response()->json($validator->errors(), 422);
         }
 
-        // 2. Reconstruction du payload (si le front envoie les données à plat)
-        $payload = $httpRequest->input('payload', []);
-
-        // Si le payload est vide, on le construit à partir des champs à plat
-        if (empty($payload)) {
-            if ($httpRequest->type === 'service') {
-                $payload = [
-                    'categorie' => $httpRequest->input('categorie', 'Général'),
-                    'description' => $httpRequest->description,
-                    'rendez_vous' => $httpRequest->input('date_rendez_vous', now()->addDays(7)),
-                ];
-            } elseif ($httpRequest->type === 'course') {
-                $payload = [
-                    'articles' => $httpRequest->input('articles', []),
-                    'budget_plafond' => $httpRequest->input('budget_plafond', 0),
-                    'lieu_livraison' => $httpRequest->input('ville', ''),
-                    'delai' => $httpRequest->input('delai', now()->addDays(7)),
-                ];
-            }
-            // Ajouter les autres types (maison, construction) ici si besoin
-        }
-
-        // 3. Création de la demande
+        // 2. Création de la demande
         $demande = Demande::create([
             'client_id' => $httpRequest->user()->id,
             'type' => $httpRequest->type,
             'titre' => $httpRequest->titre,
             'description' => $httpRequest->description,
-            'payload' => $payload,
+            'payload' => $httpRequest->payload, // Laravel convertit automatiquement en JSONB
             'statut' => 'publiee',
         ]);
 
@@ -87,7 +66,7 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (! $demande) {
+        if (!$demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
@@ -102,7 +81,7 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (! $demande) {
+        if (!$demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
@@ -124,12 +103,11 @@ class RequestController extends Controller
     {
         $demande = Demande::find($id);
 
-        if (! $demande) {
+        if (!$demande) {
             return response()->json(['message' => 'Demande introuvable'], 404);
         }
 
         $demande->delete();
-
         return response()->json(['message' => 'Demande supprimée']);
     }
 }

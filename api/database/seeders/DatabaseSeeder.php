@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Intervenant;
 use App\Models\User;
+use App\Models\Intervenant;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 

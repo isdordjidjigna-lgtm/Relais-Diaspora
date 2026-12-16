@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\PaymentLedger;
+use App\Models\Mission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -26,7 +27,7 @@ class PaymentController extends Controller
 
         // 1. Récupérer la clé d'idempotence (obligatoire)
         $idempotencyKey = $httpRequest->header('Idempotency-Key');
-        if (! $idempotencyKey) {
+        if (!$idempotencyKey) {
             return response()->json(['message' => 'Le header Idempotency-Key est obligatoire.'], 400);
         }
 
@@ -51,7 +52,7 @@ class PaymentController extends Controller
             'type_ecriture' => 'initiation',
             'montant' => $payment->montant,
             'sens' => 'debit',
-            'reference' => 'init_'.$payment->id,
+            'reference' => 'init_' . $payment->id,
         ]);
 
         return response()->json($payment, 201);
@@ -77,7 +78,7 @@ class PaymentController extends Controller
 
         // 2. Récupérer le paiement
         $payment = Payment::find($httpRequest->payment_id);
-        if (! $payment) {
+        if (!$payment) {
             return response()->json(['message' => 'Paiement introuvable'], 404);
         }
 
@@ -113,7 +114,7 @@ class PaymentController extends Controller
     public function confirmClient(Request $httpRequest, string $id)
     {
         $payment = Payment::find($id);
-        if (! $payment) {
+        if (!$payment) {
             return response()->json(['message' => 'Paiement introuvable'], 404);
         }
 
@@ -132,7 +133,7 @@ class PaymentController extends Controller
             'type_ecriture' => 'versement_envoye',
             'montant' => $payment->montant,
             'sens' => 'debit',
-            'reference' => 'conf_client_'.$payment->id,
+            'reference' => 'conf_client_' . $payment->id,
         ]);
 
         return response()->json($payment);

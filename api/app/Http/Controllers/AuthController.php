@@ -70,9 +70,9 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // 3. Vérification du mot de passe
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([
-                'message' => 'Identifiants invalides',
+                'message' => 'Identifiants invalides'
             ], 401);
         }
 
